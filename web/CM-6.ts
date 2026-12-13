@@ -1,10 +1,15 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** CM-6 WATERFALL: the spectra down the window in Sunset; 3D, as ridgelines */
+/**
+ * CM-6 WATERFALL: the spectra down the window in the Sunset colours; 3D shows them as ridgelines.
+ *
+ * Why: one module, one repo (CM = Computer Module, software only). Used by: Scanalyzers.WBSps.ca/web/index.ts (the rack), where this repo is mounted as `CM-6.WBSps.ca/`.
+ */
 import { BANDS, DB_FLOOR, type Win } from '../../web/engine';
 import { Z, octaveMarks, type G } from '../../web/kit';
 
-/** The Scanalyzer's Sunset colour table (Sonic Visualiser): black, violet, red, orange, yellow, white */
+/** The Scanalyzer's Sunset colour table (Sonic Visualiser): black, violet, red, orange, yellow, white. Why: the waterfall uses the Scanalyzer's colours. */
 const SUNSET: [number, number, number, number][] = [[0, 6, 2, 10], [0.3, 60, 15, 90], [0.55, 179, 32, 74], [0.75, 240, 96, 42], [0.9, 251, 192, 64], [1, 255, 251, 224]];
+/** The Sunset table as 256 RGB entries. Why: the waterfall looks up each pixel. */
 const LUT = (() => {
   const t = new Uint8Array(256 * 3);
   for (let i = 0; i < 256; i++) {
@@ -17,11 +22,12 @@ const LUT = (() => {
   }
   return t;
 })();
-/** a band's byte onto the table: the bottom 30 dB of the range dark (the Scanalyzer's −80 dB floor) */
+/** Gives the table index of a band's byte. The bottom 30 dB of the range is dark (the Scanalyzer's −80 dB floor). */
 const shade = (v: number) => Math.max(0, Math.min(255, Math.round(((v / 255) * -DB_FLOOR - (-DB_FLOOR - 80)) / 80 * 255)));
 
+/** The off-screen canvas of the waterfall image, made once. Why: drawImage scales it to the window. */
 let wfCanvas: HTMLCanvasElement | null = null;
-/** CM-6: the waterfall, newest at the top, a row each 0.1 s (the zoom's row height), in Sunset */
+/** Draws the waterfall in Sunset: the newest at the top, one row each 0.1 s (the zoom's row height). Why: the history of CM-6. */
 export function drawWaterfall(g: G, rows: Win[]): void {
   const { ctx, w, h } = g;
   const n = Math.min(rows.length, Math.ceil(h / Z.row));
@@ -45,8 +51,7 @@ export function drawWaterfall(g: G, rows: Win[]): void {
   ctx.globalAlpha = 0.5; octaveMarks({ ...g, dim: 'rgba(255,255,255,0.25)', ink: '#fff' }, 0, h - 11); ctx.globalAlpha = 1;
 }
 
-/** CM-6 3D: the spectra as ridgelines (the Scanalyzer's 3d spectrum), the newest at the front (bottom), each hiding
- *  what is behind it, coloured along Sunset by how recent */
+/** Draws 3D: the spectra as ridgelines (the Scanalyzer's 3D spectrum), the newest at the front (bottom). Each line hides what is behind it, and its Sunset colour shows its age. Why: CM-6 with 3D on. */
 export function drawRidges(g: G, rows: Win[]): void {
   const { ctx, w, h } = g;
   const bg = `rgb(${SUNSET[0]![1]}, ${SUNSET[0]![2]}, ${SUNSET[0]![3]})`;
