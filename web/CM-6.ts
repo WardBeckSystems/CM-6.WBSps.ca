@@ -2,7 +2,7 @@
 /**
  * CM-6 WATERFALL: the spectra down the window in the Sunset colours; 3D shows them as ridgelines.
  *
- * Why: one module, one repo (CM = Computer Module, software only). Used by: Scanalyzers.WBSps.ca/web/index.ts (the rack), where this repo is mounted as `CM-6.WBSps.ca/`.
+ * Why: one module, one repo (CM = Code Module, software only). Used by: Scanalyzers.WBSps.ca/web/index.ts (the rack), where this repo is mounted as `CM-6.WBSps.ca/`.
  */
 import { BANDS, DB_FLOOR, type Win } from '../../web/engine';
 import { Z, octaveMarks, type G } from '../../web/kit';
