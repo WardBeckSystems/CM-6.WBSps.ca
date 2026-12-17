@@ -12,7 +12,7 @@ To reuse it: the drawing is a plain function over a list of analysed windows. Th
 
 | Control | What it does |
 |---|---|
-| Screen | the level of the loudest band, dBFS |
+| Screen | the level of the loudest band, dBFS; NO INPUT when no sound comes |
 | 3D | on: the spectra as ridges, the newest at the front; off: the flat waterfall, the newest at the top; the browser remembers it |
 | The history | 0.1 s a step, 5 minutes at most. Wheel, or one finger: back in time. Ctrl+wheel, or two fingers: zoom. Double click: back to now |
 
