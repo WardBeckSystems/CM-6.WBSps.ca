@@ -12,7 +12,7 @@
       "meter": "page",
       "io": { "in": "audio", "out": "none" },
       "guide": [
-        "SET sound to play into the meters.",
+        "PUSH input key 1 to 4, with sound.",
         "PUSH 3D to see the sound as ridges.",
         "TURN the wheel to see older sound.",
         "PUSH twice on the window to see now.",
