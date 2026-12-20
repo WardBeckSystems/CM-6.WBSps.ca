@@ -4,7 +4,7 @@
  *
  * Why: one module, one repo (CM = Code Module, software only). Used by: Scanalyzers.WBSps.ca/web/index.ts (the rack), where this repo is mounted as `CM-6.WBSps.ca/`.
  */
-import { BANDS, DB_FLOOR, type Win } from '../../web/engine';
+import { BANDS, DECIBEL_FLOOR, type AnalysisWindow } from '../../web/engine';
 import { Z, octaveMarks, type G } from '../../web/kit';
 
 /** The Scanalyzer's Sunset colour table (Sonic Visualiser): black, violet, red, orange, yellow, white. Why: the waterfall uses the Scanalyzer's colours. */
@@ -23,12 +23,12 @@ const LUT = (() => {
   return t;
 })();
 /** Gives the table index of a band's byte. The bottom 30 dB of the range is dark (the Scanalyzer's −80 dB floor). */
-const shade = (v: number) => Math.max(0, Math.min(255, Math.round(((v / 255) * -DB_FLOOR - (-DB_FLOOR - 80)) / 80 * 255)));
+const shade = (v: number) => Math.max(0, Math.min(255, Math.round(((v / 255) * -DECIBEL_FLOOR - (-DECIBEL_FLOOR - 80)) / 80 * 255)));
 
 /** The off-screen canvas of the waterfall image, made once. Why: drawImage scales it to the window. */
 let wfCanvas: HTMLCanvasElement | null = null;
 /** Draws the waterfall in Sunset: the newest at the top, one row each 0.1 s (the zoom's row height). Why: the history of CM-6. */
-export function drawWaterfall(g: G, rows: Win[]): void {
+export function drawWaterfall(g: G, rows: AnalysisWindow[]): void {
   const { ctx, w, h } = g;
   const n = Math.min(rows.length, Math.ceil(h / Z.row));
   ctx.fillStyle = `rgb(${SUNSET[0]![1]}, ${SUNSET[0]![2]}, ${SUNSET[0]![3]})`; ctx.fillRect(0, 0, w, h);
@@ -38,7 +38,7 @@ export function drawWaterfall(g: G, rows: Win[]): void {
     const oc = wfCanvas.getContext('2d')!;
     const img = oc.createImageData(BANDS, n);
     for (let r = 0; r < n; r++) {
-      const sp = rows[r]!.spec;
+      const sp = rows[r]!.spectrum;
       for (let b = 0; b < BANDS; b++) {
         const i = (r * BANDS + b) * 4, c = shade(sp[b]!) * 3;
         img.data[i] = LUT[c]!; img.data[i + 1] = LUT[c + 1]!; img.data[i + 2] = LUT[c + 2]!; img.data[i + 3] = 255;
@@ -52,7 +52,7 @@ export function drawWaterfall(g: G, rows: Win[]): void {
 }
 
 /** Draws 3D: the spectra as ridgelines (the Scanalyzer's 3D spectrum), the newest at the front (bottom). Each line hides what is behind it, and its Sunset colour shows its age. Why: CM-6 with 3D on. */
-export function drawRidges(g: G, rows: Win[]): void {
+export function drawRidges(g: G, rows: AnalysisWindow[]): void {
   const { ctx, w, h } = g;
   const bg = `rgb(${SUNSET[0]![1]}, ${SUNSET[0]![2]}, ${SUNSET[0]![3]})`;
   ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
@@ -64,7 +64,7 @@ export function drawRidges(g: G, rows: Win[]): void {
     const base = h - 14 - i * depth, inset = (i / LINES) * w * 0.12;
     const x = (b: number) => inset + ((b + 0.5) / BANDS) * (w - 2 * inset);
     ctx.beginPath(); ctx.moveTo(inset, base);
-    for (let b = 0; b < BANDS; b++) ctx.lineTo(x(b), base - (shade(r.spec[b]!) / 255) * amp);
+    for (let b = 0; b < BANDS; b++) ctx.lineTo(x(b), base - (shade(r.spectrum[b]!) / 255) * amp);
     ctx.lineTo(w - inset, base); ctx.closePath();
     ctx.fillStyle = bg; ctx.fill();
     const c = Math.round(255 * (1 - i / LINES) * 0.85 + 30) * 3;
