@@ -70,8 +70,8 @@ It runs in the page of the XTM: no engine in the Audio Tap, so no MXL flow of it
 
 | Export | File | What it is |
 |---|---|---|
-| `drawWaterfall(g, rows)` | [web/CM-6.ts](web/CM-6.ts) | Draws the waterfall in Sunset: the newest at the top, one row each 0.1 s (the zoom's row height). |
-| `drawRidges(g, rows)` | [web/CM-6.ts](web/CM-6.ts) | Draws 3D: the spectra as ridgelines (the Scanalyzer's 3D spectrum), the newest at the front (bottom). |
+| `drawWaterfall(surface, rows)` | [web/CM-6.ts](web/CM-6.ts) | Draws the waterfall in Sunset: the newest at the top, one row each 0.1 seconds (the zoom's row height). |
+| `drawRidges(surface, rows)` | [web/CM-6.ts](web/CM-6.ts) | Draws 3D: the spectra as ridgelines (the Scanalyzer's 3D spectrum), the newest at the front (bottom). |
 <!-- /made:hooks -->
 
 ## Build with it
@@ -80,18 +80,18 @@ It runs in the page of the XTM: no engine in the Audio Tap, so no MXL flow of it
 The example [docs/example.ts](docs/example.ts):
 
 ```ts
-// Two seconds of a 440 Hz tone, drawn as CM-6 draws its waterfall.
+// Two seconds of a 440 hertz tone, drawn as CM-6 draws its waterfall.
 import { ScanEngine } from '../../web/engine';
 import { sized } from '../../web/kit';
 import { drawWaterfall } from '../web/CM-6';
 
 const engine = new ScanEngine(); // it needs no page: it runs in a worker or a test too
 for (let at = 0; at < 96000; at += 1024) {
-  const block = Float32Array.from({ length: 1024 }, (_, i) => 0.2 * Math.sin((2 * Math.PI * 440 * (at + i)) / 48000));
+  const block = Float32Array.from({ length: 1024 }, (_, sampleIndex) => 0.2 * Math.sin((2 * Math.PI * 440 * (at + sampleIndex)) / 48000));
   engine.push(block, block, 48000); // left, right, the sample rate
 }
-const g = sized(document.querySelector('canvas')!); // null while the canvas has no size
-if (g) drawWaterfall(g, [...engine.history].reverse()); // the newest window first
+const surface = sized(document.querySelector('canvas')!); // null while the canvas has no size
+if (surface) drawWaterfall(surface, [...engine.history].reverse()); // the newest window first
 ```
 
 Build and test:
