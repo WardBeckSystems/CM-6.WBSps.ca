@@ -41,7 +41,7 @@ Open the XTM at [#scanalyzers-2](https://xtm.wbsps.ca/#scanalyzers-2).
 
 1. HOLD input key 1 to open the list.
 2. PICK a source with sound.
-3. PUSH 3D to see the sound as ridges.
+3. PUSH 3D to see a sound surface.
 4. TURN the wheel to see older sound.
 5. PUSH twice on the window to see now.
 6. WATCH the screen: the loudest level now.
@@ -71,7 +71,7 @@ It runs in the page of the XTM: no engine in the Audio Tap, so no MXL flow of it
 | Export | File | What it is |
 |---|---|---|
 | `drawWaterfall(surface, rows)` | [web/CM-6.ts](web/CM-6.ts) | Draws the waterfall in Sunset: the newest at the top, one row each 0.1 seconds (the zoom's row height). |
-| `drawRidges(surface, rows)` | [web/CM-6.ts](web/CM-6.ts) | Draws 3D: the spectra as a surface of slices coloured by level, the newest at the front (bottom). |
+| `drawRidges(surface, rows)` | [web/CM-6.ts](web/CM-6.ts) | Draws 3D: the spectra as a surface of slices coloured by level (the Scanalyzer's 3D spectrum), the newest at the front (bottom). |
 <!-- /made:hooks -->
 
 ## Build with it

@@ -57,7 +57,7 @@ export function drawWaterfall(surface: Surface, rows: AnalysisWindow[]): void {
  */
 const LEVEL_COLOURS: [number, string][] = [[0, '#1b3fc4'], [0.36, '#12a150'], [0.6, '#f2d21b'], [0.78, '#ee2a12'], [1, '#ff4a2a']];
 
-/** Draws 3D: the spectra as a surface of slices (the Scanalyzer's 3D spectrum), the newest at the front (bottom). Each slice is coloured by level, has a thin dark line on top and hides what is behind it. Why: CM-6 with 3D on. */
+/** Draws 3D: the spectra as a surface of slices coloured by level (the Scanalyzer's 3D spectrum), the newest at the front (bottom). Each slice has a thin dark line on top and hides what is behind it. Why: CM-6 with 3D on. */
 export function drawRidges(surface: Surface, rows: AnalysisWindow[]): void {
   const { context, width, height } = surface;
   context.fillStyle = `rgb(${SUNSET[0]![1]}, ${SUNSET[0]![2]}, ${SUNSET[0]![3]})`; context.fillRect(0, 0, width, height);
