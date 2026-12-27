@@ -74,7 +74,8 @@ export function drawRidges(surface: Surface, rows: AnalysisWindow[], frozen = fa
   const background = `rgb(${SUNSET[0]![1]}, ${SUNSET[0]![2]}, ${SUNSET[0]![3]})`;
   context.fillStyle = background; context.fillRect(0, 0, width, height);
   const LINES = frozen ? Math.max(1, rows.length) : 32, step = frozen ? 1 : Math.max(1, Math.round(4 / Math.max(0.5, zoom.row / 2)));
-  const depth = (height - 30) / LINES, amplitude = height * 0.32;
+  // A capture keeps room for the height of its back lines: the hit is there, and it must show whole.
+  const amplitude = height * 0.32, depth = (height - 30 - (frozen ? amplitude : 0)) / LINES;
   for (let lineIndex = LINES - 1; lineIndex >= 0; lineIndex--) {
     const row = rows[lineIndex * step];
     if (!row) continue;
