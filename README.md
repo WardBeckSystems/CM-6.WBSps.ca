@@ -52,6 +52,7 @@ Open the XTM at [#scanalyzers-2](https://xtm.wbsps.ca/#scanalyzers-2).
 | Control | What it does |
 |---|---|
 | Screen | the level of the loudest band, dBFS; NO INPUT when no sound comes |
+| Floor and ceiling | two lines on the dB scale beside the history. Drag them, or use the arrow keys (1 dB), Page Up and Page Down (6 dB), Home and End. Below the floor nothing is drawn; above the ceiling the level is clipped flat and highlighted. Double click on the scale, or Delete on a line: both back. The browser remembers them, and CM-10 uses the same two |
 | 3D | on: the spectra as ridges, the newest at the front; off: the flat waterfall, the newest at the top; the browser remembers it |
 | The history | 0.1 s a step, 5 minutes at most. Wheel, or one finger: back in time. Ctrl+wheel, or two fingers: zoom. Double click: back to now |
 
@@ -122,6 +123,8 @@ The tests and the procedure by hand: [TEST.md](TEST.md).
 |---|---|
 | `module.json` | the card of the module: its board, its steps and its README come from it |
 | `docs/example.ts` | the analysis and the drawing, without the bucket |
+| `web/level-scale.ts` | the dB scale with the floor and the ceiling lines |
+| `web/level-bands.ts` | the islands above the floor |
 | `web/CM-6.ts` | the module's face and its drawing, mounted in [Scanalyzers.WBSps.ca](https://github.com/WardBeckSystems/CM-1-Scanalyzers.WBSps.ca) as `CM-6.WBSps.ca/`; it draws from that bucket's shared engine (`Scanalyzers.WBSps.ca/web/`), which the bucket's view runs once for all its modules |
 
 See [TEST.md](TEST.md) for the test.

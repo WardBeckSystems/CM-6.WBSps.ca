@@ -6,6 +6,8 @@
  */
 import { BANDS, DECIBEL_FLOOR, type AnalysisWindow } from '../../web/engine';
 import { zoom, octaveMarks, type Surface } from '../../web/kit';
+import { ABOVE_CEILING_COLOUR, isAboveCeiling, isBelowFloor, levelWindow } from '../../../src/modules/level-window';
+import { runsKept } from './level-bands';
 
 /** The Scanalyzer's Sunset colour table (Sonic Visualiser): black, violet, red, orange, yellow, white. Why: the waterfall uses the Scanalyzer's colours. */
 const SUNSET: [number, number, number, number][] = [[0, 6, 2, 10], [0.3, 60, 15, 90], [0.55, 179, 32, 74], [0.75, 240, 96, 42], [0.9, 251, 192, 64], [1, 255, 251, 224]];
@@ -24,6 +26,12 @@ const LOOKUP_TABLE = (() => {
 })();
 /** Gives the table index of a band's byte. The bottom 30 decibels of the range is dark (the Scanalyzer's −80 decibel floor). */
 const shade = (level: number) => Math.max(0, Math.min(255, Math.round(((level / 255) * -DECIBEL_FLOOR - (-DECIBEL_FLOOR - 80)) / 80 * 255)));
+/** Gives the level of a band's byte in dBFS (decibels relative to full scale). Why: the floor and the ceiling are in dBFS. */
+const decibelsOf = (level: number) => DECIBEL_FLOOR - (level / 255) * DECIBEL_FLOOR;
+/** Gives the table index of the ceiling. Why: a ridge above the ceiling is clipped flat there. */
+const ceilingShade = () => shade(((levelWindow().ceiling - DECIBEL_FLOOR) / -DECIBEL_FLOOR) * 255);
+/** The red, green and blue of a band above the ceiling in the flat waterfall. */
+const ABOVE_CEILING = [1, 3, 5].map((start) => parseInt(ABOVE_CEILING_COLOUR.slice(start, start + 2), 16));
 
 /** The off-screen canvas of the waterfall image, made once. Why: drawImage scales it to the window. */
 let waterfallCanvas: HTMLCanvasElement | null = null;
@@ -40,8 +48,10 @@ export function drawWaterfall(surface: Surface, rows: AnalysisWindow[]): void {
     for (let rowIndex = 0; rowIndex < rowCount; rowIndex++) {
       const spectrum = rows[rowIndex]!.spectrum;
       for (let band = 0; band < BANDS; band++) {
-        const pixel = (rowIndex * BANDS + band) * 4, colour = shade(spectrum[band]!) * 3;
-        image.data[pixel] = LOOKUP_TABLE[colour]!; image.data[pixel + 1] = LOOKUP_TABLE[colour + 1]!; image.data[pixel + 2] = LOOKUP_TABLE[colour + 2]!; image.data[pixel + 3] = 255;
+        const pixel = (rowIndex * BANDS + band) * 4, decibels = decibelsOf(spectrum[band]!);
+        const colour = isBelowFloor(decibels) ? 0 : shade(spectrum[band]!) * 3; // Below the floor: the background.
+        const highlight = isAboveCeiling(decibels);
+        image.data[pixel] = highlight ? ABOVE_CEILING[0]! : LOOKUP_TABLE[colour]!; image.data[pixel + 1] = highlight ? ABOVE_CEILING[1]! : LOOKUP_TABLE[colour + 1]!; image.data[pixel + 2] = highlight ? ABOVE_CEILING[2]! : LOOKUP_TABLE[colour + 2]!; image.data[pixel + 3] = 255;
       }
     }
     offscreenContext.putImageData(image, 0, 0);
@@ -63,12 +73,22 @@ export function drawRidges(surface: Surface, rows: AnalysisWindow[]): void {
     if (!row) continue;
     const base = height - 14 - lineIndex * depth, inset = (lineIndex / LINES) * width * 0.12;
     const horizontal = (band: number) => inset + ((band + 0.5) / BANDS) * (width - 2 * inset);
-    context.beginPath(); context.moveTo(inset, base);
-    for (let band = 0; band < BANDS; band++) context.lineTo(horizontal(band), base - (shade(row.spectrum[band]!) / 255) * amplitude);
-    context.lineTo(width - inset, base); context.closePath();
-    context.fillStyle = background; context.fill();
+    const rise = (band: number) => (Math.min(shade(row.spectrum[band]!), ceilingShade()) / 255) * amplitude;
     const colour = Math.round(255 * (1 - lineIndex / LINES) * 0.85 + 30) * 3;
-    context.strokeStyle = `rgb(${LOOKUP_TABLE[colour]}, ${LOOKUP_TABLE[colour + 1]}, ${LOOKUP_TABLE[colour + 2]})`; context.lineWidth = lineIndex ? 1 : 1.6; context.stroke();
+    // Below the floor nothing is drawn: each run of bands above it is an island of its own.
+    for (const [first, last] of runsKept(BANDS, (band) => !isBelowFloor(decibelsOf(row.spectrum[band]!)))) {
+      const start = first === 0 ? inset : horizontal(first - 0.5), end = last === BANDS - 1 ? width - inset : horizontal(last + 0.5);
+      context.beginPath(); context.moveTo(start, base);
+      for (let band = first; band <= last; band++) context.lineTo(horizontal(band), base - rise(band));
+      context.lineTo(end, base); context.closePath();
+      context.fillStyle = background; context.fill();
+      context.strokeStyle = `rgb(${LOOKUP_TABLE[colour]}, ${LOOKUP_TABLE[colour + 1]}, ${LOOKUP_TABLE[colour + 2]})`; context.lineWidth = lineIndex ? 1 : 1.6; context.stroke();
+    }
+    // The clipped flat tops, highlighted.
+    for (const [first, last] of runsKept(BANDS, (band) => isAboveCeiling(decibelsOf(row.spectrum[band]!)))) {
+      context.beginPath(); context.moveTo(horizontal(first - 0.5), base - rise(first)); context.lineTo(horizontal(last + 0.5), base - rise(last));
+      context.strokeStyle = ABOVE_CEILING_COLOUR; context.lineWidth = 2; context.stroke();
+    }
   }
   context.globalAlpha = 0.5; octaveMarks({ ...surface, dim: 'rgba(255,255,255,0)', ink: '#fff' }, height - 12, height - 11); context.globalAlpha = 1;
 }
