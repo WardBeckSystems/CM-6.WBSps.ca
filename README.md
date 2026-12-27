@@ -11,7 +11,7 @@
 It listens to what the XTM meters: the sound card, a browser tab or a flow from the Ward-Beck Audio Tap. It changes no sound.
 It works only while it is on the screen.
 
-To reuse it: the drawing is a plain function over a list of analysed windows. The analysis (`ScanEngine`) is in
+To reuse it: the drawing is plain functions (the flat waterfall takes a list of analysed windows, 3D takes a list of spectra and their spacing). The analysis (`ScanEngine`) is in
 [Scanalyzers.WBSps.ca](https://github.com/WardBeckSystems/CM-1-Scanalyzers.WBSps.ca) (`web/engine.ts`), so take that repo with its modules.
 
 ## Front
@@ -71,9 +71,12 @@ It runs in the page of the XTM: no engine in the Audio Tap, so no MXL flow of it
 | Export | File | What it is |
 |---|---|---|
 | `drawWaterfall(surface, rows)` | [web/CM-6.ts](web/CM-6.ts) | Draws the waterfall in Sunset: the newest at the top, one row each 0.1 seconds (the zoom's row height). |
-| `projection(width, height)` | [web/CM-6.ts](web/CM-6.ts) | Gives the place on the canvas of a frequency, an age and a level of the 3D view. |
-| `slicesOf(spectra, spectrumSeconds, sliceSeconds)` | [web/slices.ts](web/slices.ts) | Gives the 96 slices of the 3D view from spectra: the loudest of each band, or interpolated between two. |
-| `drawRidges(surface, spectra, spectrumSeconds)` | [web/CM-6.ts](web/CM-6.ts) | Draws 3D: the spectra as a surface of slices coloured by level, the newest at the front (bottom), with decibel lines on the walls, frequency lines on the floor and a time scale. |
+| `projection(width, height)` | [web/CM-6.ts](web/CM-6.ts) | Gives the projection of the 3D view: where a point is on the canvas. |
+| `drawRidges(surface, spectra, spectrumSeconds)` | [web/CM-6.ts](web/CM-6.ts) | Draws 3D: the spectra as a surface of slices (the Scanalyzer's 3D spectrum), the newest at the front (bottom). |
+| `const SLICES` | [web/slices.ts](web/slices.ts) | The number of slices of the 3D view. |
+| `const FINEST_SLICE_SECONDS` | [web/slices.ts](web/slices.ts) | The time of one slice at the finest, in seconds: one display spectrum at 48 kHz. |
+| `newestNumberOf(spectra)` | [web/slices.ts](web/slices.ts) | Gives the number of the newest spectrum: a count that goes up by one with each new spectrum, from one draw to the next. |
+| `slicesOf(spectra, spectrumSeconds, sliceSeconds, newestNumber)` | [web/slices.ts](web/slices.ts) | Gives the slices of the 3D view from spectra that are `spectrumSeconds` apart, the newest first: at most `SLICES` slices, `sliceSeconds` apart. |
 <!-- /made:hooks -->
 
 ## Build with it
@@ -125,6 +128,8 @@ The tests and the procedure by hand: [TEST.md](TEST.md).
 | `module.json` | the card of the module: its board, its steps and its README come from it |
 | `docs/example.ts` | the analysis and the drawing, without the bucket |
 | `web/CM-6.ts` | the module's face and its drawing, mounted in [Scanalyzers.WBSps.ca](https://github.com/WardBeckSystems/CM-1-Scanalyzers.WBSps.ca) as `CM-6.WBSps.ca/`; it draws from that bucket's shared engine (`Scanalyzers.WBSps.ca/web/`), which the bucket's view runs once for all its modules |
+| `web/slices.ts` | the slices of the 3D view: arithmetic with no canvas |
+| `test/slices.test.mjs` | the test of the slices |
 
 See [TEST.md](TEST.md) for the test.
 
