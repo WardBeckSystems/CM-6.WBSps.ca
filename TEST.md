@@ -1,6 +1,10 @@
 # Test: CM-6 WATERFALL
 
-This module has no test of its own. It is drawn by the SCANALYZERS bucket, and the bucket's test checks it.
+It is drawn by the SCANALYZERS bucket, and the bucket's test checks it. Its own test covers the slices of the 3D view; run it from a clone:
+
+```sh
+node --test test/slices.test.mjs
+```
 
 ## Automated test
 

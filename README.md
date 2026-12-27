@@ -72,7 +72,8 @@ It runs in the page of the XTM: no engine in the Audio Tap, so no MXL flow of it
 |---|---|---|
 | `drawWaterfall(surface, rows)` | [web/CM-6.ts](web/CM-6.ts) | Draws the waterfall in Sunset: the newest at the top, one row each 0.1 seconds (the zoom's row height). |
 | `projection(width, height)` | [web/CM-6.ts](web/CM-6.ts) | Gives the place on the canvas of a frequency, an age and a level of the 3D view. |
-| `drawRidges(surface, rows)` | [web/CM-6.ts](web/CM-6.ts) | Draws 3D: the spectra as a surface of slices coloured by level, the newest at the front (bottom), with decibel lines on the walls, frequency lines on the floor and a time scale. |
+| `slicesOf(spectra, spectrumSeconds, sliceSeconds)` | [web/slices.ts](web/slices.ts) | Gives the 96 slices of the 3D view from spectra: the loudest of each band, or interpolated between two. |
+| `drawRidges(surface, spectra, spectrumSeconds)` | [web/CM-6.ts](web/CM-6.ts) | Draws 3D: the spectra as a surface of slices coloured by level, the newest at the front (bottom), with decibel lines on the walls, frequency lines on the floor and a time scale. |
 <!-- /made:hooks -->
 
 ## Build with it

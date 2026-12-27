@@ -4,7 +4,8 @@
  *
  * Why: one module, one repository (CM = Code Module, software only). Used by: Scanalyzers.WBSps.ca/web/index.ts (the rack), where this repository is mounted as `CM-6.WBSps.ca/`.
  */
-import { BANDS, DECIBEL_FLOOR, HOP_SECONDS, type AnalysisWindow } from '../../web/engine';
+import { BANDS, DECIBEL_FLOOR, type AnalysisWindow } from '../../web/engine';
+import { SLICES, FINEST_SLICE_SECONDS, slicesOf } from './slices';
 import { zoom, octaveMarks, frequencyPosition, LABEL, type Surface } from '../../web/kit';
 
 /** The Scanalyzer's Sunset colour table (Sonic Visualiser): black, violet, red, orange, yellow, white. Why: the waterfall uses the Scanalyzer's colours. */
@@ -92,10 +93,12 @@ function line(context: CanvasRenderingContext2D, from: [number, number], to: [nu
  * Draws 3D: the spectra as a surface of slices (the Scanalyzer's 3D spectrum), the newest at the front (bottom). Each slice is coloured by level, has a thin dark line on top and hides what is behind it.
  * Behind and below them: a back wall and a left wall with decibel lines, and a floor with frequency lines. A time scale is on the right of the depth axis. Why: CM-6 with 3D on.
  */
-export function drawRidges(surface: Surface, rows: AnalysisWindow[]): void {
+export function drawRidges(surface: Surface, spectra: readonly Uint8Array[], spectrumSeconds: number): void {
   const { context, width, height } = surface;
   context.fillStyle = `rgb(${SUNSET[0]![1]}, ${SUNSET[0]![2]}, ${SUNSET[0]![3]})`; context.fillRect(0, 0, width, height);
-  const LINES = 32, step = Math.max(1, Math.round(4 / Math.max(0.5, zoom.row / 2)));
+  // The time of one slice follows the zoom: 2 display spectra at the start zoom (about 4 seconds in all), 1 zoomed in, 8 zoomed out.
+  const sliceSeconds = FINEST_SLICE_SECONDS * Math.max(1, Math.min(8, Math.round(4 / zoom.row)));
+  const slices = slicesOf(spectra, spectrumSeconds, sliceSeconds);
   const place = projection(width, height);
   // The walls and the floor first: the slices hide them where there is sound.
   context.strokeStyle = 'rgba(255, 255, 255, 0.24)'; context.lineWidth = 1;
@@ -108,11 +111,10 @@ export function drawRidges(surface: Surface, rows: AnalysisWindow[]): void {
   line(context, place(0, 0, 0), place(1, 0, 0)); line(context, place(1, 0, 0), place(1, 1, 0));
   for (const [hertz] of HERTZ_LINES) line(context, place(frequencyPosition(hertz), 0, 0), place(frequencyPosition(hertz), 1, 0));
   context.lineJoin = 'round';
-  for (let lineIndex = LINES - 1; lineIndex >= 0; lineIndex--) {
-    const row = rows[lineIndex * step];
-    if (!row) continue;
-    const age = lineIndex / LINES;
-    const point = (band: number) => place((band + 0.5) / BANDS, age, shade(row.spectrum[band]!) / 255);
+  for (let sliceIndex = slices.length - 1; sliceIndex >= 0; sliceIndex--) {
+    const spectrum = slices[sliceIndex]!;
+    const age = sliceIndex / SLICES;
+    const point = (band: number) => place((band + 0.5) / BANDS, age, shade(spectrum[band]!) / 255);
     const traceTop = () => { for (let band = 0; band < BANDS; band++) context.lineTo(...point(band)); };
     const [left, base] = place(0, age, 0), [right] = place(1, age, 0), [, top] = place(0, age, 1);
     const gradient = context.createLinearGradient(0, base, 0, top);
@@ -120,7 +122,7 @@ export function drawRidges(surface: Surface, rows: AnalysisWindow[]): void {
     context.beginPath(); context.moveTo(left, base); traceTop(); context.lineTo(right, base); context.closePath();
     context.fillStyle = gradient; context.fill();
     context.beginPath(); context.moveTo(...point(0)); traceTop();
-    context.strokeStyle = 'rgba(0, 0, 0, 0.75)'; context.lineWidth = 1; context.stroke();
+    context.strokeStyle = 'rgba(0, 0, 0, 0.6)'; context.lineWidth = sliceIndex ? 0.5 : 1; context.stroke();
   }
   // The labels last, with a dark edge: no slice covers them.
   context.font = LABEL; context.fillStyle = '#fff'; context.strokeStyle = 'rgba(0, 0, 0, 0.85)'; context.lineWidth = 3;
@@ -132,7 +134,7 @@ export function drawRidges(surface: Surface, rows: AnalysisWindow[]): void {
     label(`${decibels}`, horizontal - 3, vertical + 3, 'right');
   }
   for (const [hertz, name] of HERTZ_LINES) label(name, place(frequencyPosition(hertz), 0, 0)[0], height - 3, 'center');
-  const span = LINES * step * HOP_SECONDS;
+  const span = SLICES * sliceSeconds;
   for (let seconds = 0, markStep = timeMarkStep(span); seconds <= span; seconds += markStep) {
     const [horizontal, vertical] = place(1, seconds / span, 0);
     label(seconds ? `-${seconds}S` : '0S', horizontal + 3, vertical + 3, 'left');
