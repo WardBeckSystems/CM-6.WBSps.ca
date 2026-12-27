@@ -52,6 +52,7 @@ Open the XTM at [#scanalyzers-2](https://xtm.wbsps.ca/#scanalyzers-2).
 | Control | What it does |
 |---|---|
 | Screen | the level of the loudest band, dBFS; NO INPUT when no sound comes |
+| FULL / BASS | the range across: FULL, 30 Hz to 16 kHz, or BASS, 20 Hz to 250 Hz; the browser remembers it |
 | 3D | on: the spectra as a surface coloured by level, the newest at the front; off: the flat waterfall, the newest at the top; the browser remembers it |
 | The history | 0.1 s a step, 5 minutes at most. Wheel, or one finger: back in time. Ctrl+wheel, or two fingers: zoom. Double click: back to now |
 
@@ -70,10 +71,10 @@ It runs in the page of the XTM: no engine in the Audio Tap, so no MXL flow of it
 
 | Export | File | What it is |
 |---|---|---|
-| `drawWaterfall(surface, rows)` | [web/CM-6.ts](web/CM-6.ts) | Draws the waterfall in Sunset: the newest at the top, one row each 0.1 seconds (the zoom's row height). |
+| `drawWaterfall(surface, rows, bass)` | [web/CM-6.ts](web/CM-6.ts) | Draws the waterfall in Sunset: the newest at the top, one row each 0.1 seconds (the zoom's row height). |
 | `projection(width, height)` | [web/CM-6.ts](web/CM-6.ts) | Gives the place on the canvas of a frequency, an age and a level of the 3D view. |
 | `slicesOf(spectra, spectrumSeconds, sliceSeconds)` | [web/slices.ts](web/slices.ts) | Gives the 96 slices of the 3D view from spectra: the loudest of each band, or interpolated between two. |
-| `drawRidges(surface, spectra, spectrumSeconds)` | [web/CM-6.ts](web/CM-6.ts) | Draws 3D: the spectra as a surface of slices coloured by level, the newest at the front (bottom), with decibel lines on the walls, frequency lines on the floor and a time scale. |
+| `drawRidges(surface, spectra, spectrumSeconds, bass)` | [web/CM-6.ts](web/CM-6.ts) | Draws 3D: the spectra as a surface of slices coloured by level, the newest at the front (bottom), with decibel lines on the walls, frequency lines on the floor and a time scale. |
 <!-- /made:hooks -->
 
 ## Build with it
