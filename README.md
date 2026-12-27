@@ -43,8 +43,9 @@ Open the XTM at [#scanalyzers-2](https://xtm.wbsps.ca/#scanalyzers-2).
 2. PICK a source with sound.
 3. PUSH 3D to see the sound as ridges.
 4. TURN the wheel to see older sound.
-5. PUSH twice on the window to see now.
-6. WATCH the screen: the loudest level now.
+5. PUSH TRIGGER to freeze the next hit.
+6. PUSH twice on the window to see now.
+7. WATCH the screen: the loudest level now.
 <!-- /made:use -->
 
 ## Controls
@@ -54,6 +55,8 @@ Open the XTM at [#scanalyzers-2](https://xtm.wbsps.ca/#scanalyzers-2).
 | Screen | the level of the loudest band, dBFS; NO INPUT when no sound comes |
 | Floor and ceiling | two lines on the dB scale beside the history. Drag them, or use the arrow keys (1 dB), Page Up and Page Down (6 dB), Home and End. Below the floor nothing is drawn; above the ceiling the level is clipped flat and highlighted. Double click on the scale, or Delete on a line: both back. The browser remembers them, and CM-10 uses the same two |
 | 3D | on: the spectra as ridges, the newest at the front; off: the flat waterfall, the newest at the top; the browser remembers it |
+| TRIGGER | waits until the level rises above the floor line, captures what follows and freezes it, the hit first. The screen says ARMED, CAPTURE, FROZEN. A second press goes live. Set the floor above the room noise first |
+| 500 MS | the length of the capture: 250 ms, 500 ms, 1 s, 2 s or 4 s; the browser remembers it |
 | The history | 0.1 s a step, 5 minutes at most. Wheel, or one finger: back in time. Ctrl+wheel, or two fingers: zoom. Double click: back to now |
 
 ## Ins and outs
@@ -125,6 +128,7 @@ The tests and the procedure by hand: [TEST.md](TEST.md).
 | `docs/example.ts` | the analysis and the drawing, without the bucket |
 | `web/level-scale.ts` | the dB scale with the floor and the ceiling lines |
 | `web/level-bands.ts` | the islands above the floor |
+| `web/capture.ts` | the trigger capture: armed, capturing, frozen |
 | `web/CM-6.ts` | the module's face and its drawing, mounted in [Scanalyzers.WBSps.ca](https://github.com/WardBeckSystems/CM-1-Scanalyzers.WBSps.ca) as `CM-6.WBSps.ca/`; it draws from that bucket's shared engine (`Scanalyzers.WBSps.ca/web/`), which the bucket's view runs once for all its modules |
 
 See [TEST.md](TEST.md) for the test.

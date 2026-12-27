@@ -35,10 +35,14 @@ const ABOVE_CEILING = [1, 3, 5].map((start) => parseInt(ABOVE_CEILING_COLOUR.sli
 
 /** The off-screen canvas of the waterfall image, made once. Why: drawImage scales it to the window. */
 let waterfallCanvas: HTMLCanvasElement | null = null;
-/** Draws the waterfall in Sunset: the newest at the top, one row each 0.1 seconds (the zoom's row height). Why: the history of CM-6. */
-export function drawWaterfall(surface: Surface, rows: AnalysisWindow[]): void {
+/**
+ * Draws the waterfall in Sunset: the newest at the top, one row each 0.1 seconds (the zoom's row height). Why: the history of CM-6.
+ * `frozen` (a trigger capture) stretches its few rows over the whole window.
+ */
+export function drawWaterfall(surface: Surface, rows: AnalysisWindow[], frozen = false): void {
   const { context, width, height } = surface;
-  const rowCount = Math.min(rows.length, Math.ceil(height / zoom.row));
+  const rowHeight = frozen ? height / Math.max(1, rows.length) : zoom.row;
+  const rowCount = Math.min(rows.length, Math.ceil(height / rowHeight));
   context.fillStyle = `rgb(${SUNSET[0]![1]}, ${SUNSET[0]![2]}, ${SUNSET[0]![3]})`; context.fillRect(0, 0, width, height);
   if (rowCount) {
     waterfallCanvas ??= document.createElement('canvas');
@@ -56,17 +60,20 @@ export function drawWaterfall(surface: Surface, rows: AnalysisWindow[]): void {
     }
     offscreenContext.putImageData(image, 0, 0);
     context.imageSmoothingEnabled = true;
-    context.drawImage(waterfallCanvas, 0, 0, BANDS, rowCount, 0, 0, width, rowCount * zoom.row);
+    context.drawImage(waterfallCanvas, 0, 0, BANDS, rowCount, 0, 0, width, rowCount * rowHeight);
   }
   context.globalAlpha = 0.5; octaveMarks({ ...surface, dim: 'rgba(255,255,255,0.25)', ink: '#fff' }, 0, height - 11); context.globalAlpha = 1;
 }
 
-/** Draws 3D: the spectra as ridgelines (the Scanalyzer's 3D spectrum), the newest at the front (bottom). Each line hides what is behind it, and its Sunset colour shows its age. Why: CM-6 with 3D on. */
-export function drawRidges(surface: Surface, rows: AnalysisWindow[]): void {
+/**
+ * Draws 3D: the spectra as ridgelines (the Scanalyzer's 3D spectrum), the newest at the front (bottom). Each line hides what is behind it, and its Sunset colour shows its age. Why: CM-6 with 3D on.
+ * `frozen` (a trigger capture) draws each of its rows, spread over the whole depth: the hit at the back, its decay coming forward.
+ */
+export function drawRidges(surface: Surface, rows: AnalysisWindow[], frozen = false): void {
   const { context, width, height } = surface;
   const background = `rgb(${SUNSET[0]![1]}, ${SUNSET[0]![2]}, ${SUNSET[0]![3]})`;
   context.fillStyle = background; context.fillRect(0, 0, width, height);
-  const LINES = 32, step = Math.max(1, Math.round(4 / Math.max(0.5, zoom.row / 2)));
+  const LINES = frozen ? Math.max(1, rows.length) : 32, step = frozen ? 1 : Math.max(1, Math.round(4 / Math.max(0.5, zoom.row / 2)));
   const depth = (height - 30) / LINES, amplitude = height * 0.32;
   for (let lineIndex = LINES - 1; lineIndex >= 0; lineIndex--) {
     const row = rows[lineIndex * step];
@@ -74,7 +81,9 @@ export function drawRidges(surface: Surface, rows: AnalysisWindow[]): void {
     const base = height - 14 - lineIndex * depth, inset = (lineIndex / LINES) * width * 0.12;
     const horizontal = (band: number) => inset + ((band + 0.5) / BANDS) * (width - 2 * inset);
     const rise = (band: number) => (Math.min(shade(row.spectrum[band]!), ceilingShade()) / 255) * amplitude;
-    const colour = Math.round(255 * (1 - lineIndex / LINES) * 0.85 + 30) * 3;
+    // The colour shows the age. A capture is read from the hit on, so there the hit (the back) is the brightest.
+    const brightness = frozen ? (lineIndex + 1) / LINES : 1 - lineIndex / LINES;
+    const colour = Math.round(255 * brightness * 0.85 + 30) * 3;
     // Below the floor nothing is drawn: each run of bands above it is an island of its own.
     for (const [first, last] of runsKept(BANDS, (band) => !isBelowFloor(decibelsOf(row.spectrum[band]!)))) {
       const start = first === 0 ? inset : horizontal(first - 0.5), end = last === BANDS - 1 ? width - inset : horizontal(last + 0.5);

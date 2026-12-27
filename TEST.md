@@ -1,6 +1,6 @@
 # Test: CM-6 WATERFALL
 
-The bucket's test runs this module's own test (`test/level-bands.test.mjs`, the islands above the floor) and checks its
+The bucket's test runs this module's own test (`test/level-bands.test.mjs`, the islands above the floor; `test/capture.test.mjs`, the trigger capture) and checks its
 face in the SCANALYZERS rack. The floor and ceiling setting is tested in the XTM (`node tools/check-level-window.mjs`).
 
 ## Automated test
@@ -23,5 +23,7 @@ See the steps in the `TEST.md` of Scanalyzers.WBSps.ca. For the floor and the ce
 1. Play quiet noise with a tone. Drag the floor up. Make sure that the noise goes from CM-6 (flat and 3D) and from CM-10.
 2. Drag the ceiling below the tone. Make sure that the tone is flat on top and highlighted.
 3. Give a line the keyboard and press the arrow keys. Double click the scale: both lines go back.
+4. Set the floor above the room noise. Press TRIGGER and clap once. Make sure that the screen says FROZEN and that the
+   picture holds the clap and its decay. Press TRIGGER again: the history runs.
 
 Last test by hand: no record.
