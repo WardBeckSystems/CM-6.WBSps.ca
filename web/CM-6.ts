@@ -5,7 +5,7 @@
  * Why: one module, one repository (CM = Code Module, software only). Used by: Scanalyzers.WBSps.ca/web/index.ts (the rack), where this repository is mounted as `CM-6.WBSps.ca/`.
  */
 import { BANDS, DECIBEL_FLOOR, HOP_SECONDS, type AnalysisWindow } from '../../web/engine';
-import { SLICES, FINEST_SLICE_SECONDS, slicesOf } from './slices';
+import { SLICES, FINEST_SLICE_SECONDS, slicesOf, newestNumberOf } from './slices';
 import { zoom, octaveMarks, frequencyPosition, LABEL, type Surface } from '../../web/kit';
 import { scan } from '../../web/scan';
 
@@ -106,7 +106,7 @@ export function drawRidges(surface: Surface, spectra: readonly Uint8Array[], spe
   context.fillStyle = `rgb(${SUNSET[0]![1]}, ${SUNSET[0]![2]}, ${SUNSET[0]![3]})`; context.fillRect(0, 0, width, height);
   // The time of one slice follows the zoom: 2 display spectra at the start zoom (about 4 seconds in all), 1 zoomed in, 8 zoomed out.
   const sliceSeconds = FINEST_SLICE_SECONDS * Math.max(1, Math.min(8, Math.round(4 / zoom.row)));
-  const slices = slicesOf(spectra, spectrumSeconds, sliceSeconds);
+  const slices = slicesOf(spectra, spectrumSeconds, sliceSeconds, newestNumberOf(spectra));
   const place = projection(width, height);
   // The walls and the floor first: the slices hide them where there is sound.
   context.strokeStyle = 'rgba(255, 255, 255, 0.24)'; context.lineWidth = 1;
