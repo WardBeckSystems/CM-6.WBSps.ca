@@ -3,7 +3,8 @@
  * The trigger capture of CM-6: wait for the level to cross a threshold, keep the spectra of the next moment, freeze them.
  *
  * TRIGGER arms it. The first spectrum whose loudest band rises above the threshold starts the capture, and the capture
- * holds that spectrum and those that follow it for the chosen length. A second press goes live again.
+ * holds that spectrum and those that follow it until they cover the chosen length (a length that falls between two
+ * spectra is rounded up to the next one). A second press goes live again.
  * Why: a clap then leaves a steady picture of its own decay (issue 345). Each step is a pure function of the state and one
  * spectrum, and the length is measured with the spectra's own times, so it works for any time between two spectra. This
  * file imports nothing, so that test/capture.test.mjs tests it in Node. Used by: Scanalyzers.WBSps.ca/web/index.ts.
@@ -30,6 +31,8 @@ export const CAPTURE_LENGTHS = [0.25, 0.5, 1, 2, 4];
 export const CAPTURE_LENGTH_START = 0.5;
 /** How far two times may differ and count as the same, in seconds. Why: the times are sums of blocks of samples. */
 const TIME_TOLERANCE_SECONDS = 0.02;
+/** A longer step than this between two spectra is a gap, in seconds. Why: the spectra come 0.1 seconds apart or less. */
+const LONGEST_STEP_SECONDS = 0.25;
 
 /** Gives the length after `seconds` in the key's cycle (the start length for a value that is not in it). */
 export function nextCaptureLength(seconds: number): number {
@@ -59,9 +62,9 @@ export function advanceCapture<Row extends CaptureRow>(capture: Capture<Row>, ro
     return { phase: 'capturing', rows: [row] };
   }
   if (capture.phase !== 'capturing') return capture;
-  const elapsed = row.time - capture.rows[0]!.time;
-  // Past the length, or the analysis started again (its clock went back): the capture is what it holds.
-  if (elapsed < 0 || elapsed > lengthSeconds + TIME_TOLERANCE_SECONDS) return { phase: 'frozen', rows: capture.rows };
+  const elapsed = row.time - capture.rows[0]!.time, stepSeconds = row.time - capture.rows.at(-1)!.time;
+  // A gap, or the analysis started again (its clock went back): the capture is what it holds.
+  if (stepSeconds < 0 || stepSeconds > LONGEST_STEP_SECONDS) return { phase: 'frozen', rows: capture.rows };
   const rows = [...capture.rows, row];
   return elapsed >= lengthSeconds - TIME_TOLERANCE_SECONDS ? { phase: 'frozen', rows } : { phase: 'capturing', rows };
 }

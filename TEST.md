@@ -24,6 +24,6 @@ See the steps in the `TEST.md` of Scanalyzers.WBSps.ca. For the floor and the ce
 2. Drag the ceiling below the tone. Make sure that the tone is flat on top and highlighted.
 3. Give a line the keyboard and press the arrow keys. Double click the scale: both lines go back.
 4. Set the floor above the room noise. Press TRIGGER and clap once. Make sure that the screen says FROZEN and that the
-   picture holds the clap and its decay. Press TRIGGER again: the history runs.
+   picture holds the clap and its decay (the part of the decay quieter than about -50 dBFS RMS (Root Mean Square) is empty). Press TRIGGER again: the history runs.
 
 Last test by hand: no record.

@@ -16,9 +16,11 @@
         "PICK a source with sound.",
         "PUSH 3D to see the sound as ridges.",
         "TURN the wheel to see older sound.",
-        "PUSH TRIGGER to freeze the next hit.",
         "PUSH twice on the window to see now.",
-        "WATCH the screen: the loudest level now."
+        "WATCH the screen: the loudest level now.",
+        "SET the floor line above the room noise.",
+        "PUSH TRIGGER to freeze the next hit.",
+        "PUSH TRIGGER again to see now."
       ]
     }
   ]

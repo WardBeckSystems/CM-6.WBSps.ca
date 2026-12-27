@@ -2,7 +2,7 @@
 /** The trigger capture of CM-6 (web/capture.ts), with made-up spectra. Usage: node --test test/capture.test.mjs */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { advanceCapture, isAboveThreshold, nextCaptureLength, pressTrigger } from '../web/capture.ts';
+import { advanceCapture, CAPTURE_LENGTHS, isAboveThreshold, nextCaptureLength, pressTrigger } from '../web/capture.ts';
 
 /** A spectrum of three bands at `time`, with its loudest band at `level` (a byte). */
 const row = (time, level) => ({ time, spectrum: [0, level, 0] });
@@ -25,6 +25,32 @@ test('the length is in seconds, whatever the time between two spectra', () => {
   const capture = run([0, ...Array.from({ length: 60 }, () => 200)], 0.5, 1024 / 48000);
   assert.equal(capture.phase, 'frozen');
   assert.ok(Math.abs(capture.rows.at(-1).time - capture.rows[0].time - 0.5) <= 0.022);
+});
+
+test('every length is covered in full at the 0.1 second steps of the history', () => {
+  for (const lengthSeconds of CAPTURE_LENGTHS) {
+    const capture = run([0, ...Array.from({ length: 50 }, () => 200)], lengthSeconds);
+    assert.equal(capture.phase, 'frozen');
+    assert.ok(capture.rows.at(-1).time - capture.rows[0].time >= lengthSeconds - 0.02, `${lengthSeconds} seconds`);
+  }
+});
+
+test('a window that comes late still completes the length', () => {
+  const times = [0, 0.1, 0.197, 0.299, 0.398, 0.497, 0.597, 0.693, 0.795, 0.896, 0.975, 1.07];
+  const capture = times.reduce((state, time) => advanceCapture(state, row(time, 200), true, 1), pressTrigger({ phase: 'live' }, false));
+  assert.equal(capture.phase, 'frozen');
+  assert.equal(capture.rows.at(-1).time, 1.07);
+});
+
+test('a gap in the spectra freezes without the spectrum after it', () => {
+  const capture = advanceCapture(run([0, 250, 200], 4), row(3, 90), false, 4);
+  assert.equal(capture.phase, 'frozen');
+  assert.equal(capture.rows.length, 2);
+});
+
+test('a press during a capture goes live, and the lowest band can trigger', () => {
+  assert.deepEqual(pressTrigger(run([0, 250], 0.5), true), { phase: 'live' });
+  assert.equal(isAboveThreshold({ time: 0, spectrum: [255, 0, 0] }, -1, -96), true);
 });
 
 test('a level that is already above must fall before it can trigger', () => {

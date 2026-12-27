@@ -43,9 +43,11 @@ Open the XTM at [#scanalyzers-2](https://xtm.wbsps.ca/#scanalyzers-2).
 2. PICK a source with sound.
 3. PUSH 3D to see the sound as ridges.
 4. TURN the wheel to see older sound.
-5. PUSH TRIGGER to freeze the next hit.
-6. PUSH twice on the window to see now.
-7. WATCH the screen: the loudest level now.
+5. PUSH twice on the window to see now.
+6. WATCH the screen: the loudest level now.
+7. SET the floor line above the room noise.
+8. PUSH TRIGGER to freeze the next hit.
+9. PUSH TRIGGER again to see now.
 <!-- /made:use -->
 
 ## Controls
@@ -55,8 +57,8 @@ Open the XTM at [#scanalyzers-2](https://xtm.wbsps.ca/#scanalyzers-2).
 | Screen | the level of the loudest band, dBFS; NO INPUT when no sound comes |
 | Floor and ceiling | two lines on the dB scale beside the history. Drag them, or use the arrow keys (1 dB), Page Up and Page Down (6 dB), Home and End. Below the floor nothing is drawn; above the ceiling the level is clipped flat and highlighted. Double click on the scale, or Delete on a line: both back. The browser remembers them, and CM-10 uses the same two |
 | 3D | on: the spectra as ridges, the newest at the front; off: the flat waterfall, the newest at the top; the browser remembers it |
-| TRIGGER | waits until the level rises above the floor line, captures what follows and freezes it, the hit first. The screen says ARMED, CAPTURE, FROZEN. A second press goes live. Set the floor above the room noise first |
-| 500 MS | the length of the capture: 250 ms, 500 ms, 1 s, 2 s or 4 s; the browser remembers it |
+| TRIGGER | waits until the level rises above the floor line, captures what follows and freezes it, the hit first. The screen says ARMED, CAPTURE, FROZEN. A second press goes live. Set the floor above the room noise first. A 0.1 s window quieter than about -50 dBFS RMS (Root Mean Square) is silence to the analysis: it cannot trigger and it shows as an empty row, also with a lower floor |
+| 500 MS | the length of the capture: 250 ms, 500 ms, 1 s, 2 s or 4 s, rounded up to whole 0.1 s steps; the browser remembers it |
 | The history | 0.1 s a step, 5 minutes at most. Wheel, or one finger: back in time. Ctrl+wheel, or two fingers: zoom. Double click: back to now |
 
 ## Ins and outs
