@@ -52,7 +52,8 @@ export function attachLevelScale(element: HTMLElement): void {
   let dragged: { pointer: number; line: LevelLine; offset: number } | null = null;
   element.addEventListener('pointerdown', (pointerEvent) => {
     const handle = handleOf(pointerEvent);
-    if (!handle) return;
+    // The main button only: the context menu of a right click can take the pointerup, and the line would stay held.
+    if (!handle || pointerEvent.button !== 0) return;
     pointerEvent.preventDefault();
     handle.focus();
     handle.setPointerCapture(pointerEvent.pointerId);
@@ -71,6 +72,7 @@ export function attachLevelScale(element: HTMLElement): void {
   const release = (pointerEvent: PointerEvent) => { if (pointerEvent.pointerId === dragged?.pointer) dragged = null; };
   element.addEventListener('pointerup', release);
   element.addEventListener('pointercancel', release);
+  element.addEventListener('lostpointercapture', release);
   element.addEventListener('dblclick', (mouseEvent) => { if ((mouseEvent.target as HTMLElement).closest('.sz-level-scale')) resetLevelWindow(); });
   element.addEventListener('keydown', (keyEvent) => {
     const handle = handleOf(keyEvent);
