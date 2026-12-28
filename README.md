@@ -43,11 +43,9 @@ Open the XTM at [#scanalyzers-2](https://xtm.wbsps.ca/#scanalyzers-2).
 2. PICK a source with sound.
 3. PUSH 3D to see a sound surface.
 4. TURN the wheel to see older sound.
-5. PUSH twice on the window to see now.
-6. WATCH the screen: the loudest level now.
-7. SET the floor line above the room noise.
-8. PUSH TRIGGER to freeze the next hit.
-9. PUSH TRIGGER again to see now.
+5. SET the floor line above the room noise.
+6. PUSH TRIGGER to freeze the next hit.
+7. WATCH the screen: the loudest level now.
 <!-- /made:use -->
 
 ## Controls
