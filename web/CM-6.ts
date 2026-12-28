@@ -4,9 +4,10 @@
  *
  * Why: one module, one repository (CM = Code Module, software only). Used by: Scanalyzers.WBSps.ca/web/index.ts (the rack), where this repository is mounted as `CM-6.WBSps.ca/`.
  */
-import { BANDS, DECIBEL_FLOOR, FULL_RANGE, BASS_RANGE, type AnalysisWindow } from '../../web/engine';
-import { SLICES, FINEST_SLICE_SECONDS, slicesOf } from './slices';
+import { BANDS, DECIBEL_FLOOR, FULL_RANGE, BASS_RANGE, HOP_SECONDS, type AnalysisWindow } from '../../web/engine';
+import { SLICES, FINEST_SLICE_SECONDS, slicesOf, newestNumberOf } from './slices';
 import { zoom, octaveMarks, LABEL, type Surface } from '../../web/kit';
+import { scan } from '../../web/scan';
 
 /** The Scanalyzer's Sunset colour table (Sonic Visualiser): black, violet, red, orange, yellow, white. Why: the waterfall uses the Scanalyzer's colours. */
 const SUNSET: [number, number, number, number][] = [[0, 6, 2, 10], [0.3, 60, 15, 90], [0.55, 179, 32, 74], [0.75, 240, 96, 42], [0.9, 251, 192, 64], [1, 255, 251, 224]];
@@ -101,6 +102,13 @@ export function projection(width: number, height: number) {
 /** Gives the time between two marks of the depth axis, in seconds: at most four marks behind the front. */
 const timeMarkStep = (span: number) => [0.5, 1, 2, 5, 10, 20, 30, 60].find((seconds) => seconds * 4 >= span) ?? 120;
 
+/** Gives how old the front slice is, in whole seconds: 0 live, more after a scroll back through the history. Why: the time scale counts from now, as the screens do. */
+function frontAge(front: Uint8Array | undefined): number {
+  let position = scan.history.length - 1;
+  while (position >= 0 && scan.history[position]!.spectrum !== front && scan.history[position]!.bassSpectrum !== front) position--;
+  return position < 0 ? 0 : Math.floor((scan.history.length - 1 - position) * HOP_SECONDS);
+}
+
 /** Draws one straight line between two places of the 3D view. */
 function line(context: CanvasRenderingContext2D, from: [number, number], to: [number, number]): void {
   context.beginPath(); context.moveTo(...from); context.lineTo(...to); context.stroke();
@@ -115,7 +123,7 @@ export function drawRidges(surface: Surface, spectra: readonly Uint8Array[], spe
   context.fillStyle = `rgb(${SUNSET[0]![1]}, ${SUNSET[0]![2]}, ${SUNSET[0]![3]})`; context.fillRect(0, 0, width, height);
   // The time of one slice follows the zoom: 2 display spectra at the start zoom (about 4 seconds in all), 1 zoomed in, 8 zoomed out.
   const sliceSeconds = FINEST_SLICE_SECONDS * Math.max(1, Math.min(8, Math.round(4 / zoom.row)));
-  const slices = slicesOf(spectra, spectrumSeconds, sliceSeconds);
+  const slices = slicesOf(spectra, spectrumSeconds, sliceSeconds, newestNumberOf(spectra));
   const place = projection(width, height);
   const range = bass ? BASS_RANGE : FULL_RANGE, lines = bass ? BASS_LINES : HERTZ_LINES;
   // The walls and the floor first: the slices hide them where there is sound.
@@ -152,9 +160,11 @@ export function drawRidges(surface: Surface, spectra: readonly Uint8Array[], spe
     label(`${decibels}`, horizontal - 3, vertical + 3, 'right');
   }
   for (const [hertz, name] of lines) label(name, place(acrossOf(hertz, range), 0, 0)[0], height - 3, 'center');
-  const span = SLICES * sliceSeconds;
+  const span = SLICES * sliceSeconds, secondsBack = frontAge(spectra[0]);
   for (let seconds = 0, markStep = timeMarkStep(span); seconds <= span; seconds += markStep) {
     const [horizontal, vertical] = place(1, seconds / span, 0);
-    label(seconds ? `-${seconds}S` : '0S', horizontal + 3, vertical + 3, 'left');
+    const age = secondsBack + seconds, text = age ? `-${age}S` : '0S';
+    // A long age after a scroll back stays on the canvas.
+    label(text, Math.min(horizontal + 3, width - context.measureText(text).width - 2), vertical + 3, 'left');
   }
 }
