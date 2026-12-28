@@ -41,7 +41,7 @@ Open the XTM at [#scanalyzers-2](https://xtm.wbsps.ca/#scanalyzers-2).
 
 1. HOLD input key 1 to open the list.
 2. PICK a source with sound.
-3. PUSH 3D to see the sound as ridges.
+3. PUSH 3D to see a sound surface.
 4. TURN the wheel to see older sound.
 5. PUSH twice on the window to see now.
 6. WATCH the screen: the loudest level now.
