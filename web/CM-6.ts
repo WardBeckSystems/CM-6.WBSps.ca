@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * CM-6 WATERFALL: the spectra down the window in the Sunset colours; 3D (three-dimensional) shows them as ridgelines.
+ * CM-6 WATERFALL: the spectra down the window in the Sunset colours; 3D (three-dimensional) shows them as a surface coloured by level.
  *
  * Why: one module, one repository (CM = Code Module, software only). Used by: Scanalyzers.WBSps.ca/web/index.ts (the rack), where this repository is mounted as `CM-6.WBSps.ca/`.
  */
@@ -51,24 +51,33 @@ export function drawWaterfall(surface: Surface, rows: AnalysisWindow[]): void {
   context.globalAlpha = 0.5; octaveMarks({ ...surface, dim: 'rgba(255,255,255,0.25)', ink: '#fff' }, 0, height - 11); context.globalAlpha = 1;
 }
 
-/** Draws 3D: the spectra as ridgelines (the Scanalyzer's 3D spectrum), the newest at the front (bottom). Each line hides what is behind it, and its Sunset colour shows its age. Why: CM-6 with 3D on. */
+/**
+ * The colour of each height of a 3D slice, as a position 0 … 1 of the drawing range (−80 … 0 decibels) and a colour: blue at the floor, green, yellow, red at the peaks.
+ * Why: the colour shows the level, so the same level has the same colour in each slice. Red starts at about −18 decibels relative to full scale, where the loud peaks are.
+ */
+const LEVEL_COLOURS: [number, string][] = [[0, '#1b3fc4'], [0.36, '#12a150'], [0.6, '#f2d21b'], [0.78, '#ee2a12'], [1, '#ff4a2a']];
+
+/** Draws 3D: the spectra as a surface of slices coloured by level (the Scanalyzer's 3D spectrum), the newest at the front (bottom). Each slice has a thin dark line on top and hides what is behind it. Why: CM-6 with 3D on. */
 export function drawRidges(surface: Surface, rows: AnalysisWindow[]): void {
   const { context, width, height } = surface;
-  const background = `rgb(${SUNSET[0]![1]}, ${SUNSET[0]![2]}, ${SUNSET[0]![3]})`;
-  context.fillStyle = background; context.fillRect(0, 0, width, height);
+  context.fillStyle = `rgb(${SUNSET[0]![1]}, ${SUNSET[0]![2]}, ${SUNSET[0]![3]})`; context.fillRect(0, 0, width, height);
   const LINES = 32, step = Math.max(1, Math.round(4 / Math.max(0.5, zoom.row / 2)));
   const depth = (height - 30) / LINES, amplitude = height * 0.32;
+  context.lineJoin = 'round';
   for (let lineIndex = LINES - 1; lineIndex >= 0; lineIndex--) {
     const row = rows[lineIndex * step];
     if (!row) continue;
     const base = height - 14 - lineIndex * depth, inset = (lineIndex / LINES) * width * 0.12;
     const horizontal = (band: number) => inset + ((band + 0.5) / BANDS) * (width - 2 * inset);
-    context.beginPath(); context.moveTo(inset, base);
-    for (let band = 0; band < BANDS; band++) context.lineTo(horizontal(band), base - (shade(row.spectrum[band]!) / 255) * amplitude);
-    context.lineTo(width - inset, base); context.closePath();
-    context.fillStyle = background; context.fill();
-    const colour = Math.round(255 * (1 - lineIndex / LINES) * 0.85 + 30) * 3;
-    context.strokeStyle = `rgb(${LOOKUP_TABLE[colour]}, ${LOOKUP_TABLE[colour + 1]}, ${LOOKUP_TABLE[colour + 2]})`; context.lineWidth = lineIndex ? 1 : 1.6; context.stroke();
+    const traceTop = () => {
+      for (let band = 0; band < BANDS; band++) context.lineTo(horizontal(band), base - (shade(row.spectrum[band]!) / 255) * amplitude);
+    };
+    const gradient = context.createLinearGradient(0, base, 0, base - amplitude);
+    for (const [position, colour] of LEVEL_COLOURS) gradient.addColorStop(position, colour);
+    context.beginPath(); context.moveTo(inset, base); traceTop(); context.lineTo(width - inset, base); context.closePath();
+    context.fillStyle = gradient; context.fill();
+    context.beginPath(); context.moveTo(horizontal(0), base - (shade(row.spectrum[0]!) / 255) * amplitude); traceTop();
+    context.strokeStyle = 'rgba(0, 0, 0, 0.75)'; context.lineWidth = 1; context.stroke();
   }
   context.globalAlpha = 0.5; octaveMarks({ ...surface, dim: 'rgba(255,255,255,0)', ink: '#fff' }, height - 12, height - 11); context.globalAlpha = 1;
 }

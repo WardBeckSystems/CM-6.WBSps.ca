@@ -6,7 +6,7 @@
 | **CM-6 Waterfall** | THE SPECTRUM OVER TIME | [#scanalyzers-2](https://xtm.wbsps.ca/#scanalyzers-2) | new module | [web/engine.ts](https://github.com/WardBeckSystems/CM-1-Scanalyzers.WBSps.ca/blob/main/web/engine.ts) |
 <!-- /made:top -->
 
-**CM-6 WATERFALL**, a Code Module (software only) of the Ward-Beck XTM's SCANALYZERS bucket, 4 units wide: the loudest band's level, dBFS: the spectra down the window in the Scanalyzer's Sunset colours (its waterfall freq); 3D: the same as ridgelines, the newest at the front (its 3d spectrum).
+**CM-6 WATERFALL**, a Code Module (software only) of the Ward-Beck XTM's SCANALYZERS bucket, 4 units wide: the loudest band's level, dBFS: the spectra down the window in the Scanalyzer's Sunset colours (its waterfall freq); 3D: the same as a surface of slices coloured by level (blue, green, yellow, red), the newest at the front (its 3d spectrum).
 
 It listens to what the XTM meters: the sound card, a browser tab or a flow from the Ward-Beck Audio Tap. It changes no sound.
 It works only while it is on the screen.
@@ -41,7 +41,7 @@ Open the XTM at [#scanalyzers-2](https://xtm.wbsps.ca/#scanalyzers-2).
 
 1. HOLD input key 1 to open the list.
 2. PICK a source with sound.
-3. PUSH 3D to see the sound as ridges.
+3. PUSH 3D to see a sound surface.
 4. TURN the wheel to see older sound.
 5. PUSH twice on the window to see now.
 6. WATCH the screen: the loudest level now.
@@ -52,7 +52,7 @@ Open the XTM at [#scanalyzers-2](https://xtm.wbsps.ca/#scanalyzers-2).
 | Control | What it does |
 |---|---|
 | Screen | the level of the loudest band, dBFS; NO INPUT when no sound comes |
-| 3D | on: the spectra as ridges, the newest at the front; off: the flat waterfall, the newest at the top; the browser remembers it |
+| 3D | on: the spectra as a surface coloured by level, the newest at the front; off: the flat waterfall, the newest at the top; the browser remembers it |
 | The history | 0.1 s a step, 5 minutes at most. Wheel, or one finger: back in time. Ctrl+wheel, or two fingers: zoom. Double click: back to now |
 
 ## Ins and outs
@@ -71,7 +71,7 @@ It runs in the page of the XTM: no engine in the Audio Tap, so no MXL flow of it
 | Export | File | What it is |
 |---|---|---|
 | `drawWaterfall(surface, rows)` | [web/CM-6.ts](web/CM-6.ts) | Draws the waterfall in Sunset: the newest at the top, one row each 0.1 seconds (the zoom's row height). |
-| `drawRidges(surface, rows)` | [web/CM-6.ts](web/CM-6.ts) | Draws 3D: the spectra as ridgelines (the Scanalyzer's 3D spectrum), the newest at the front (bottom). |
+| `drawRidges(surface, rows)` | [web/CM-6.ts](web/CM-6.ts) | Draws 3D: the spectra as a surface of slices coloured by level (the Scanalyzer's 3D spectrum), the newest at the front (bottom). |
 <!-- /made:hooks -->
 
 ## Build with it
