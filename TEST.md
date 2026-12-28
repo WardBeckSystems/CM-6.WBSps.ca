@@ -1,9 +1,11 @@
 # Test: CM-6 WATERFALL
 
-It is drawn by the SCANALYZERS bucket, and the bucket's test checks it. Its own test covers the slices of the 3D view; run it from a clone:
+The bucket's test runs this module's own tests (the slices of the 3D view in `test/slices.test.mjs`, the islands above the floor in
+`test/level-bands.test.mjs`) and checks its face in the SCANALYZERS rack. The floor and ceiling setting is tested in the XTM
+(`node tools/check-level-window.mjs`). To run this module's tests from a clone:
 
 ```sh
-node --test test/slices.test.mjs
+node --test test/*.test.mjs
 ```
 
 ## Automated test
@@ -21,6 +23,10 @@ rack headless and checks for no part out of its module and no script error. It d
 
 ## Test by hand
 
-See the steps in the `TEST.md` of Scanalyzers.WBSps.ca.
+See the steps in the `TEST.md` of Scanalyzers.WBSps.ca. For the floor and the ceiling:
+
+1. Play quiet noise with a tone. Drag the floor up. Make sure that the noise goes from CM-6 (flat and 3D) and from CM-10.
+2. Drag the ceiling below the tone. Make sure that the tone is flat on top and highlighted.
+3. Give a line the keyboard and press the arrow keys. Double click the scale: both lines go back.
 
 Last test by hand: no record.
