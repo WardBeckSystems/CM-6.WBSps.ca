@@ -1,7 +1,12 @@
 # Test: CM-6 WATERFALL
 
-The bucket's test runs this module's own test (`test/level-bands.test.mjs`, the islands above the floor) and checks its
-face in the SCANALYZERS rack. The floor and ceiling setting is tested in the XTM (`node tools/check-level-window.mjs`).
+The bucket's test runs this module's own tests (the slices of the 3D view in `test/slices.test.mjs`, the islands above the floor in
+`test/level-bands.test.mjs`) and checks its face in the SCANALYZERS rack. The floor and ceiling setting is tested in the XTM
+(`node tools/check-level-window.mjs`). To run this module's tests from a clone:
+
+```sh
+node --test test/*.test.mjs
+```
 
 ## Automated test
 

@@ -6,12 +6,12 @@
 | **CM-6 Waterfall** | THE SPECTRUM OVER TIME | [#scanalyzers-2](https://xtm.wbsps.ca/#scanalyzers-2) | new module | [web/engine.ts](https://github.com/WardBeckSystems/CM-1-Scanalyzers.WBSps.ca/blob/main/web/engine.ts) |
 <!-- /made:top -->
 
-**CM-6 WATERFALL**, a Code Module (software only) of the Ward-Beck XTM's SCANALYZERS bucket, 4 units wide: the loudest band's level, dBFS: the spectra down the window in the Scanalyzer's Sunset colours (its waterfall freq); 3D: the same as ridgelines, the newest at the front (its 3d spectrum).
+**CM-6 WATERFALL**, a Code Module (software only) of the Ward-Beck XTM's SCANALYZERS bucket, 4 units wide: the loudest band's level, dBFS: the spectra down the window in the Scanalyzer's Sunset colours (its waterfall freq); 3D: the same as a surface of slices coloured by level (blue, green, yellow, red), the newest at the front (its 3d spectrum).
 
 It listens to what the XTM meters: the sound card, a browser tab or a flow from the Ward-Beck Audio Tap. It changes no sound.
 It works only while it is on the screen.
 
-To reuse it: the drawing is a plain function over a list of analysed windows. The analysis (`ScanEngine`) is in
+To reuse it: the drawing is plain functions (the flat waterfall takes a list of analysed windows, 3D takes a list of spectra and their spacing). The analysis (`ScanEngine`) is in
 [Scanalyzers.WBSps.ca](https://github.com/WardBeckSystems/CM-1-Scanalyzers.WBSps.ca) (`web/engine.ts`), so take that repo with its modules.
 
 ## Front
@@ -41,7 +41,7 @@ Open the XTM at [#scanalyzers-2](https://xtm.wbsps.ca/#scanalyzers-2).
 
 1. HOLD input key 1 to open the list.
 2. PICK a source with sound.
-3. PUSH 3D to see the sound as ridges.
+3. PUSH 3D to see a sound surface.
 4. TURN the wheel to see older sound.
 5. PUSH twice on the window to see now.
 6. WATCH the screen: the loudest level now.
@@ -51,9 +51,10 @@ Open the XTM at [#scanalyzers-2](https://xtm.wbsps.ca/#scanalyzers-2).
 
 | Control | What it does |
 |---|---|
-| Screen | the level of the loudest band, dBFS; NO INPUT when no sound comes |
+| Screen | the level of the loudest frequency from 30 Hz to 16 kHz, dBFS, also in BASS; NO INPUT when no sound comes |
+| FULL / BASS | the range across: FULL, 30 Hz to 16 kHz, or BASS, 20 Hz to 250 Hz; the browser remembers it |
 | Floor and ceiling | two lines on the dB scale beside the history. Drag them, or use the arrow keys (1 dB), Page Up and Page Down (6 dB), Home and End. Below the floor nothing is drawn; above the ceiling the level is clipped flat and highlighted. Double click on the scale, or Delete on a line: both back. The browser remembers them, and CM-10 uses the same two |
-| 3D | on: the spectra as ridges, the newest at the front; off: the flat waterfall, the newest at the top; the browser remembers it |
+| 3D | on: the spectra as a surface coloured by level, the newest at the front; off: the flat waterfall, the newest at the top; the browser remembers it |
 | The history | 0.1 s a step, 5 minutes at most. Wheel, or one finger: back in time. Ctrl+wheel, or two fingers: zoom. Double click: back to now |
 
 ## Ins and outs
@@ -71,8 +72,13 @@ It runs in the page of the XTM: no engine in the Audio Tap, so no MXL flow of it
 
 | Export | File | What it is |
 |---|---|---|
-| `drawWaterfall(surface, rows)` | [web/CM-6.ts](web/CM-6.ts) | Draws the waterfall in Sunset: the newest at the top, one row each 0.1 seconds (the zoom's row height). |
-| `drawRidges(surface, rows)` | [web/CM-6.ts](web/CM-6.ts) | Draws 3D: the spectra as ridgelines (the Scanalyzer's 3D spectrum), the newest at the front (bottom). |
+| `drawWaterfall(surface, rows, bass)` | [web/CM-6.ts](web/CM-6.ts) | Draws the waterfall in Sunset: the newest at the top, one row each 0.1 seconds (the zoom's row height). |
+| `projection(width, height)` | [web/CM-6.ts](web/CM-6.ts) | Gives the projection of the 3D view: where a point is on the canvas. |
+| `drawRidges(surface, spectra, spectrumSeconds, bass)` | [web/CM-6.ts](web/CM-6.ts) | Draws 3D: the spectra as a surface of slices (the Scanalyzer's 3D spectrum), the newest at the front (bottom). |
+| `const SLICES` | [web/slices.ts](web/slices.ts) | The number of slices of the 3D view. |
+| `const FINEST_SLICE_SECONDS` | [web/slices.ts](web/slices.ts) | The time of one slice at the finest, in seconds: one display spectrum at 48 kHz. |
+| `newestNumberOf(spectra)` | [web/slices.ts](web/slices.ts) | Gives the number of the newest spectrum: a count that goes up by one with each new spectrum, from one draw to the next. |
+| `slicesOf(spectra, spectrumSeconds, sliceSeconds, newestNumber)` | [web/slices.ts](web/slices.ts) | Gives the slices of the 3D view from spectra that are `spectrumSeconds` apart, the newest first: at most `SLICES` slices, `sliceSeconds` apart. |
 <!-- /made:hooks -->
 
 ## Build with it
@@ -126,6 +132,8 @@ The tests and the procedure by hand: [TEST.md](TEST.md).
 | `web/level-scale.ts` | the dB scale with the floor and the ceiling lines |
 | `web/level-bands.ts` | the islands above the floor |
 | `web/CM-6.ts` | the module's face and its drawing, mounted in [Scanalyzers.WBSps.ca](https://github.com/WardBeckSystems/CM-1-Scanalyzers.WBSps.ca) as `CM-6.WBSps.ca/`; it draws from that bucket's shared engine (`Scanalyzers.WBSps.ca/web/`), which the bucket's view runs once for all its modules |
+| `web/slices.ts` | the slices of the 3D view: arithmetic with no canvas |
+| `test/slices.test.mjs` | the test of the slices |
 
 See [TEST.md](TEST.md) for the test.
 
