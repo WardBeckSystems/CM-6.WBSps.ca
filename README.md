@@ -45,6 +45,9 @@ Open the XTM at [#scanalyzers-2](https://xtm.wbsps.ca/#scanalyzers-2).
 4. TURN the wheel to see older sound.
 5. PUSH twice on the window to see now.
 6. WATCH the screen: the loudest level now.
+7. SET the floor line above the room noise.
+8. PUSH TRIGGER to freeze the next hit.
+9. PUSH TRIGGER again to see now.
 <!-- /made:use -->
 
 ## Controls
@@ -55,6 +58,8 @@ Open the XTM at [#scanalyzers-2](https://xtm.wbsps.ca/#scanalyzers-2).
 | FULL / BASS | the range across: FULL, 30 Hz to 16 kHz, or BASS, 20 Hz to 250 Hz; the browser remembers it |
 | Floor and ceiling | two lines on the dB scale beside the history. Drag them, or use the arrow keys (1 dB), Page Up and Page Down (6 dB), Home and End. Below the floor nothing is drawn; above the ceiling the level is clipped flat and highlighted. Double click on the scale, or Delete on a line: both back. The browser remembers them, and CM-10 uses the same two |
 | 3D | on: the spectra as a surface coloured by level, the newest at the front; off: the flat waterfall, the newest at the top; the browser remembers it |
+| TRIGGER | waits until the level rises above the floor line, captures what follows and freezes it, the hit first. The screen says ARMED, CAPTURE, FROZEN. A second press goes live. Set the floor above the room noise first. A 0.1 s window quieter than about -50 dBFS RMS (Root Mean Square) is silence to the analysis: it cannot trigger and it shows as an empty row, also with a lower floor |
+| 500 MS | the length of the capture: 250 ms, 500 ms, 1 s, 2 s or 4 s, rounded up to whole 0.1 s steps; the browser remembers it |
 | The history | 0.1 s a step, 5 minutes at most. Wheel, or one finger: back in time. Ctrl+wheel, or two fingers: zoom. Double click: back to now |
 
 ## Ins and outs
@@ -72,9 +77,9 @@ It runs in the page of the XTM: no engine in the Audio Tap, so no MXL flow of it
 
 | Export | File | What it is |
 |---|---|---|
-| `drawWaterfall(surface, rows, bass)` | [web/CM-6.ts](web/CM-6.ts) | Draws the waterfall in Sunset: the newest at the top, one row each 0.1 seconds (the zoom's row height). |
+| `drawWaterfall(surface, rows, bass, frozen)` | [web/CM-6.ts](web/CM-6.ts) | Draws the waterfall in Sunset: the newest at the top, one row each 0.1 seconds (the zoom's row height). |
 | `projection(width, height)` | [web/CM-6.ts](web/CM-6.ts) | Gives the projection of the 3D view: where a point is on the canvas. |
-| `drawRidges(surface, spectra, spectrumSeconds, bass)` | [web/CM-6.ts](web/CM-6.ts) | Draws 3D: the spectra as a surface of slices (the Scanalyzer's 3D spectrum), the newest at the front (bottom). |
+| `drawRidges(surface, spectra, spectrumSeconds, bass, frozen)` | [web/CM-6.ts](web/CM-6.ts) | Draws 3D: the spectra as a surface of slices (the Scanalyzer's 3D spectrum), the newest at the front (bottom). |
 | `const SLICES` | [web/slices.ts](web/slices.ts) | The number of slices of the 3D view. |
 | `const FINEST_SLICE_SECONDS` | [web/slices.ts](web/slices.ts) | The time of one slice at the finest, in seconds: one display spectrum at 48 kHz. |
 | `newestNumberOf(spectra)` | [web/slices.ts](web/slices.ts) | Gives the number of the newest spectrum: a count that goes up by one with each new spectrum, from one draw to the next. |
@@ -131,6 +136,7 @@ The tests and the procedure by hand: [TEST.md](TEST.md).
 | `docs/example.ts` | the analysis and the drawing, without the bucket |
 | `web/level-scale.ts` | the dB scale with the floor and the ceiling lines |
 | `web/level-bands.ts` | the islands above the floor |
+| `web/capture.ts` | the trigger capture: armed, capturing, frozen |
 | `web/CM-6.ts` | the module's face and its drawing, mounted in [Scanalyzers.WBSps.ca](https://github.com/WardBeckSystems/CM-1-Scanalyzers.WBSps.ca) as `CM-6.WBSps.ca/`; it draws from that bucket's shared engine (`Scanalyzers.WBSps.ca/web/`), which the bucket's view runs once for all its modules |
 | `web/slices.ts` | the slices of the 3D view: arithmetic with no canvas |
 | `test/slices.test.mjs` | the test of the slices |

@@ -38,10 +38,14 @@ const ABOVE_CEILING = [1, 3, 5].map((start) => parseInt(ABOVE_CEILING_COLOUR.sli
 
 /** The off-screen canvas of the waterfall image, made once. Why: drawImage scales it to the window. */
 let waterfallCanvas: HTMLCanvasElement | null = null;
-/** Draws the waterfall in Sunset: the newest at the top, one row each 0.1 seconds (the zoom's row height). Why: the history of CM-6. */
-export function drawWaterfall(surface: Surface, rows: AnalysisWindow[], bass = false): void {
+/**
+ * Draws the waterfall in Sunset: the newest at the top, one row each 0.1 seconds (the zoom's row height). Why: the history of CM-6.
+ * `frozen` (a trigger capture) stretches its few rows over the whole window.
+ */
+export function drawWaterfall(surface: Surface, rows: AnalysisWindow[], bass = false, frozen = false): void {
   const { context, width, height } = surface;
-  const rowCount = Math.min(rows.length, Math.ceil(height / zoom.row));
+  const rowHeight = frozen ? height / Math.max(1, rows.length) : zoom.row;
+  const rowCount = Math.min(rows.length, Math.ceil(height / rowHeight));
   context.fillStyle = `rgb(${SUNSET[0]![1]}, ${SUNSET[0]![2]}, ${SUNSET[0]![3]})`; context.fillRect(0, 0, width, height);
   if (rowCount) {
     waterfallCanvas ??= document.createElement('canvas');
@@ -59,7 +63,7 @@ export function drawWaterfall(surface: Surface, rows: AnalysisWindow[], bass = f
     }
     offscreenContext.putImageData(image, 0, 0);
     context.imageSmoothingEnabled = true;
-    context.drawImage(waterfallCanvas, 0, 0, BANDS, rowCount, 0, 0, width, rowCount * zoom.row);
+    context.drawImage(waterfallCanvas, 0, 0, BANDS, rowCount, 0, 0, width, rowCount * rowHeight);
   }
   context.globalAlpha = 0.5;
   if (bass) bassMarks(surface);
@@ -128,13 +132,16 @@ function line(context: CanvasRenderingContext2D, from: [number, number], to: [nu
 /**
  * Draws 3D: the spectra as a surface of slices (the Scanalyzer's 3D spectrum), the newest at the front (bottom). Each slice is coloured by level, has a thin dark line on top and hides what is behind it.
  * Behind and below them: a back wall and a left wall with decibel lines, and a floor with frequency lines. A time scale is on the right of the depth axis. Why: CM-6 with 3D on.
+ * `frozen` (a trigger capture) draws each of its spectra as a slice, spread over the whole depth: the hit at the back, its decay coming forward.
  */
-export function drawRidges(surface: Surface, spectra: readonly Uint8Array[], spectrumSeconds: number, bass = false): void {
+export function drawRidges(surface: Surface, spectra: readonly Uint8Array[], spectrumSeconds: number, bass = false, frozen = false): void {
   const { context, width, height } = surface;
   context.fillStyle = `rgb(${SUNSET[0]![1]}, ${SUNSET[0]![2]}, ${SUNSET[0]![3]})`; context.fillRect(0, 0, width, height);
   // The time of one slice follows the zoom: 2 display spectra at the start zoom (about 4 seconds in all), 1 zoomed in, 8 zoomed out.
-  const sliceSeconds = FINEST_SLICE_SECONDS * Math.max(1, Math.min(8, Math.round(4 / zoom.row)));
-  const slices = slicesOf(spectra, spectrumSeconds, sliceSeconds, newestNumberOf(spectra));
+  // A capture is not sliced again: it does not flow, and its own spectra fill the depth.
+  const sliceSeconds = frozen ? spectrumSeconds : FINEST_SLICE_SECONDS * Math.max(1, Math.min(8, Math.round(4 / zoom.row)));
+  const slices = frozen ? spectra : slicesOf(spectra, spectrumSeconds, sliceSeconds, newestNumberOf(spectra));
+  const sliceCount = frozen ? Math.max(1, spectra.length) : SLICES;
   const place = projection(width, height);
   const range = bass ? BASS_RANGE : FULL_RANGE, lines = bass ? BASS_LINES : HERTZ_LINES;
   // The walls and the floor first: the slices hide them where there is sound.
@@ -150,7 +157,7 @@ export function drawRidges(surface: Surface, spectra: readonly Uint8Array[], spe
   context.lineJoin = 'round';
   for (let sliceIndex = slices.length - 1; sliceIndex >= 0; sliceIndex--) {
     const spectrum = slices[sliceIndex]!;
-    const age = sliceIndex / SLICES;
+    const age = sliceIndex / sliceCount;
     const point = (band: number) => place((band + 0.5) / BANDS, age, Math.min(shade(spectrum[band]!), ceilingShade()) / 255);
     const [left, base] = place(0, age, 0), [right] = place(1, age, 0), [, top] = place(0, age, 1);
     const gradient = context.createLinearGradient(0, base, 0, top);
@@ -180,7 +187,7 @@ export function drawRidges(surface: Surface, spectra: readonly Uint8Array[], spe
     label(`${decibels}`, horizontal - 3, vertical + 3, 'right');
   }
   for (const [hertz, name] of lines) label(name, place(acrossOf(hertz, range), 0, 0)[0], height - 3, 'center');
-  const span = SLICES * sliceSeconds, secondsBack = frontAge(spectra[0]);
+  const span = sliceCount * sliceSeconds, secondsBack = frontAge(spectra[0]);
   for (let seconds = 0, markStep = timeMarkStep(span); seconds <= span; seconds += markStep) {
     const [horizontal, vertical] = place(1, seconds / span, 0);
     const age = secondsBack + seconds, text = age ? `-${age}S` : '0S';
