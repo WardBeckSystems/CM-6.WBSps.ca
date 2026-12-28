@@ -51,7 +51,8 @@ Open the XTM at [#scanalyzers-2](https://xtm.wbsps.ca/#scanalyzers-2).
 
 | Control | What it does |
 |---|---|
-| Screen | the level of the loudest band, dBFS; NO INPUT when no sound comes |
+| Screen | the level of the loudest frequency from 30 Hz to 16 kHz, dBFS, also in BASS; NO INPUT when no sound comes |
+| FULL / BASS | the range across: FULL, 30 Hz to 16 kHz, or BASS, 20 Hz to 250 Hz; the browser remembers it |
 | 3D | on: the spectra as a surface coloured by level, the newest at the front; off: the flat waterfall, the newest at the top; the browser remembers it |
 | The history | 0.1 s a step, 5 minutes at most. Wheel, or one finger: back in time. Ctrl+wheel, or two fingers: zoom. Double click: back to now |
 
@@ -70,9 +71,9 @@ It runs in the page of the XTM: no engine in the Audio Tap, so no MXL flow of it
 
 | Export | File | What it is |
 |---|---|---|
-| `drawWaterfall(surface, rows)` | [web/CM-6.ts](web/CM-6.ts) | Draws the waterfall in Sunset: the newest at the top, one row each 0.1 seconds (the zoom's row height). |
+| `drawWaterfall(surface, rows, bass)` | [web/CM-6.ts](web/CM-6.ts) | Draws the waterfall in Sunset: the newest at the top, one row each 0.1 seconds (the zoom's row height). |
 | `projection(width, height)` | [web/CM-6.ts](web/CM-6.ts) | Gives the projection of the 3D view: where a point is on the canvas. |
-| `drawRidges(surface, spectra, spectrumSeconds)` | [web/CM-6.ts](web/CM-6.ts) | Draws 3D: the spectra as a surface of slices (the Scanalyzer's 3D spectrum), the newest at the front (bottom). |
+| `drawRidges(surface, spectra, spectrumSeconds, bass)` | [web/CM-6.ts](web/CM-6.ts) | Draws 3D: the spectra as a surface of slices (the Scanalyzer's 3D spectrum), the newest at the front (bottom). |
 | `const SLICES` | [web/slices.ts](web/slices.ts) | The number of slices of the 3D view. |
 | `const FINEST_SLICE_SECONDS` | [web/slices.ts](web/slices.ts) | The time of one slice at the finest, in seconds: one display spectrum at 48 kHz. |
 | `newestNumberOf(spectra)` | [web/slices.ts](web/slices.ts) | Gives the number of the newest spectrum: a count that goes up by one with each new spectrum, from one draw to the next. |

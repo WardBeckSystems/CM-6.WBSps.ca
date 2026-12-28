@@ -4,9 +4,9 @@
  *
  * Why: one module, one repository (CM = Code Module, software only). Used by: Scanalyzers.WBSps.ca/web/index.ts (the rack), where this repository is mounted as `CM-6.WBSps.ca/`.
  */
-import { BANDS, DECIBEL_FLOOR, HOP_SECONDS, type AnalysisWindow } from '../../web/engine';
+import { BANDS, DECIBEL_FLOOR, FULL_RANGE, BASS_RANGE, HOP_SECONDS, type AnalysisWindow } from '../../web/engine';
 import { SLICES, FINEST_SLICE_SECONDS, slicesOf, newestNumberOf } from './slices';
-import { zoom, octaveMarks, frequencyPosition, LABEL, type Surface } from '../../web/kit';
+import { zoom, octaveMarks, LABEL, type Surface } from '../../web/kit';
 import { scan } from '../../web/scan';
 
 /** The Scanalyzer's Sunset colour table (Sonic Visualiser): black, violet, red, orange, yellow, white. Why: the waterfall uses the Scanalyzer's colours. */
@@ -30,7 +30,7 @@ const shade = (level: number) => Math.max(0, Math.min(255, Math.round(((level / 
 /** The off-screen canvas of the waterfall image, made once. Why: drawImage scales it to the window. */
 let waterfallCanvas: HTMLCanvasElement | null = null;
 /** Draws the waterfall in Sunset: the newest at the top, one row each 0.1 seconds (the zoom's row height). Why: the history of CM-6. */
-export function drawWaterfall(surface: Surface, rows: AnalysisWindow[]): void {
+export function drawWaterfall(surface: Surface, rows: AnalysisWindow[], bass = false): void {
   const { context, width, height } = surface;
   const rowCount = Math.min(rows.length, Math.ceil(height / zoom.row));
   context.fillStyle = `rgb(${SUNSET[0]![1]}, ${SUNSET[0]![2]}, ${SUNSET[0]![3]})`; context.fillRect(0, 0, width, height);
@@ -40,7 +40,7 @@ export function drawWaterfall(surface: Surface, rows: AnalysisWindow[]): void {
     const offscreenContext = waterfallCanvas.getContext('2d')!;
     const image = offscreenContext.createImageData(BANDS, rowCount);
     for (let rowIndex = 0; rowIndex < rowCount; rowIndex++) {
-      const spectrum = rows[rowIndex]!.spectrum;
+      const spectrum = bass ? rows[rowIndex]!.bassSpectrum : rows[rowIndex]!.spectrum;
       for (let band = 0; band < BANDS; band++) {
         const pixel = (rowIndex * BANDS + band) * 4, colour = shade(spectrum[band]!) * 3;
         image.data[pixel] = LOOKUP_TABLE[colour]!; image.data[pixel + 1] = LOOKUP_TABLE[colour + 1]!; image.data[pixel + 2] = LOOKUP_TABLE[colour + 2]!; image.data[pixel + 3] = 255;
@@ -50,7 +50,20 @@ export function drawWaterfall(surface: Surface, rows: AnalysisWindow[]): void {
     context.imageSmoothingEnabled = true;
     context.drawImage(waterfallCanvas, 0, 0, BANDS, rowCount, 0, 0, width, rowCount * zoom.row);
   }
-  context.globalAlpha = 0.5; octaveMarks({ ...surface, dim: 'rgba(255,255,255,0.25)', ink: '#fff' }, 0, height - 11); context.globalAlpha = 1;
+  context.globalAlpha = 0.5;
+  if (bass) bassMarks(surface);
+  else octaveMarks({ ...surface, dim: 'rgba(255,255,255,0.25)', ink: '#fff' }, 0, height - 11);
+  context.globalAlpha = 1;
+}
+
+/** Draws the lines and names of the BASS range on the flat waterfall. Why: the octave marks of the FULL range are not right for it. */
+function bassMarks({ context, width, height }: Surface): void {
+  context.font = LABEL; context.textAlign = 'center';
+  for (const [hertz, name] of BASS_LINES) {
+    const horizontal = acrossOf(hertz, BASS_RANGE) * width;
+    context.fillStyle = 'rgba(255,255,255,0.25)'; context.fillRect(Math.min(width - 1, Math.round(horizontal)), 0, 1, height - 11);
+    context.fillStyle = '#fff'; context.fillText(name, Math.max(7, Math.min(width - 9, horizontal)), height - 2);
+  }
 }
 
 /**
@@ -65,6 +78,10 @@ const MARGIN_LEFT = 24, MARGIN_RIGHT = 28, MARGIN_TOP = 6, MARGIN_BOTTOM = 14;
 const DECIBEL_LINES = [-80, -60, -40, -20, 0];
 /** The frequency lines of the floor, in hertz, and their names. */
 const HERTZ_LINES: [number, string][] = [[50, '50'], [100, '100'], [200, '200'], [500, '500'], [1000, '1K'], [2000, '2K'], [5000, '5K'], [10000, '10K']];
+/** The same for the BASS range. */
+const BASS_LINES: [number, string][] = [[20, '20'], [30, '30'], [50, '50'], [70, '70'], [100, '100'], [150, '150'], [250, '250']];
+/** Gives the position (0 … 1) of a frequency across a range: the frequency axis is logarithmic. */
+const acrossOf = (hertz: number, range: typeof FULL_RANGE) => Math.log(hertz / range.lowestHertz) / Math.log(range.highestHertz / range.lowestHertz);
 
 /** Gives the drawing height (0 … 1) of a level in decibels relative to full scale: 0 at −80, the floor. */
 const decibelHeight = (decibels: number) => (decibels + 80) / 80;
@@ -88,7 +105,7 @@ const timeMarkStep = (span: number) => [0.5, 1, 2, 5, 10, 20, 30, 60].find((seco
 /** Gives how old the front slice is, in whole seconds: 0 live, more after a scroll back through the history. Why: the time scale counts from now, as the screens do. */
 function frontAge(front: Uint8Array | undefined): number {
   let position = scan.history.length - 1;
-  while (position >= 0 && scan.history[position]!.spectrum !== front) position--;
+  while (position >= 0 && scan.history[position]!.spectrum !== front && scan.history[position]!.bassSpectrum !== front) position--;
   return position < 0 ? 0 : Math.floor((scan.history.length - 1 - position) * HOP_SECONDS);
 }
 
@@ -101,13 +118,14 @@ function line(context: CanvasRenderingContext2D, from: [number, number], to: [nu
  * Draws 3D: the spectra as a surface of slices (the Scanalyzer's 3D spectrum), the newest at the front (bottom). Each slice is coloured by level, has a thin dark line on top and hides what is behind it.
  * Behind and below them: a back wall and a left wall with decibel lines, and a floor with frequency lines. A time scale is on the right of the depth axis. Why: CM-6 with 3D on.
  */
-export function drawRidges(surface: Surface, spectra: readonly Uint8Array[], spectrumSeconds: number): void {
+export function drawRidges(surface: Surface, spectra: readonly Uint8Array[], spectrumSeconds: number, bass = false): void {
   const { context, width, height } = surface;
   context.fillStyle = `rgb(${SUNSET[0]![1]}, ${SUNSET[0]![2]}, ${SUNSET[0]![3]})`; context.fillRect(0, 0, width, height);
   // The time of one slice follows the zoom: 2 display spectra at the start zoom (about 4 seconds in all), 1 zoomed in, 8 zoomed out.
   const sliceSeconds = FINEST_SLICE_SECONDS * Math.max(1, Math.min(8, Math.round(4 / zoom.row)));
   const slices = slicesOf(spectra, spectrumSeconds, sliceSeconds, newestNumberOf(spectra));
   const place = projection(width, height);
+  const range = bass ? BASS_RANGE : FULL_RANGE, lines = bass ? BASS_LINES : HERTZ_LINES;
   // The walls and the floor first: the slices hide them where there is sound.
   context.strokeStyle = 'rgba(255, 255, 255, 0.24)'; context.lineWidth = 1;
   for (const decibels of DECIBEL_LINES) {
@@ -117,7 +135,7 @@ export function drawRidges(surface: Surface, spectra: readonly Uint8Array[], spe
   }
   for (const across of [0, 1]) line(context, place(across, 1, 0), place(across, 1, 1));
   line(context, place(0, 0, 0), place(1, 0, 0)); line(context, place(1, 0, 0), place(1, 1, 0));
-  for (const [hertz] of HERTZ_LINES) line(context, place(frequencyPosition(hertz), 0, 0), place(frequencyPosition(hertz), 1, 0));
+  for (const [hertz] of lines) line(context, place(acrossOf(hertz, range), 0, 0), place(acrossOf(hertz, range), 1, 0));
   context.lineJoin = 'round';
   for (let sliceIndex = slices.length - 1; sliceIndex >= 0; sliceIndex--) {
     const spectrum = slices[sliceIndex]!;
@@ -141,7 +159,7 @@ export function drawRidges(surface: Surface, spectra: readonly Uint8Array[], spe
     const [horizontal, vertical] = place(0, 1, decibelHeight(decibels));
     label(`${decibels}`, horizontal - 3, vertical + 3, 'right');
   }
-  for (const [hertz, name] of HERTZ_LINES) label(name, place(frequencyPosition(hertz), 0, 0)[0], height - 3, 'center');
+  for (const [hertz, name] of lines) label(name, place(acrossOf(hertz, range), 0, 0)[0], height - 3, 'center');
   const span = SLICES * sliceSeconds, secondsBack = frontAge(spectra[0]);
   for (let seconds = 0, markStep = timeMarkStep(span); seconds <= span; seconds += markStep) {
     const [horizontal, vertical] = place(1, seconds / span, 0);
