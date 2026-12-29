@@ -32,4 +32,11 @@ See the steps in the `TEST.md` of Scanalyzers.WBSps.ca. For the floor and the ce
 4. Set the floor above the room noise. Press TRIGGER and clap once. Make sure that the screen says FROZEN and that the
    picture holds the clap and its decay (the part of the decay quieter than about -50 dBFS RMS (Root Mean Square) is empty). Press TRIGGER again: the history runs.
 
+For the room response (a loudspeaker and a measurement microphone in a room, not yet done):
+
+1. In the patch bay, send `wbs-room-sweep` to the loudspeaker. Turn the loudspeaker down.
+2. Push MIC and pick the microphone's flow. Push SWEEP: the loudspeaker sweeps and the screen counts.
+3. The 3D picture shows the decay. The resonances of the room are long ridges.
+4. Push SWEEP again without moving anything: the second picture looks the same as the first.
+
 Last test by hand: no record.
