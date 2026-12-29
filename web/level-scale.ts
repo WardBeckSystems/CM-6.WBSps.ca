@@ -5,7 +5,7 @@
  * Drag a line, or give it the keyboard: arrows move 1 decibel, Page Up and Page Down 6, Home and End go to the ends,
  * Delete puts both lines back. A double click on the scale also puts both back. Each line shows its value.
  * Why: the module's face; the setting itself is the shell's (src/modules/level-window.ts), which CM-10 reads too.
- * Used by: Scanalyzers.WBSps.ca/web/index.ts, which draws it beside the history window of CM-6.
+ * Used by: SUB MODULE - Scanalyzers.WBSps.ca/web/index.ts, which draws it beside the history window of CM-6.
  */
 import {
   SCALE_BOTTOM_DECIBELS, SCALE_TOP_DECIBELS, levelWindow, onLevelWindowChange, resetLevelWindow, setLevelLine, type LevelLine,

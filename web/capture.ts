@@ -7,7 +7,7 @@
  * spectra is rounded up to the next one). A second press goes live again.
  * Why: a clap then leaves a steady picture of its own decay (issue 345). Each step is a pure function of the state and one
  * spectrum, and the length is measured with the spectra's own times, so it works for any time between two spectra. This
- * file imports nothing, so that test/capture.test.mjs tests it in Node. Used by: Scanalyzers.WBSps.ca/web/index.ts.
+ * file imports nothing, so that test/capture.test.mjs tests it in Node. Used by: SUB MODULE - Scanalyzers.WBSps.ca/web/index.ts.
  */
 
 /** What the capture reads of one analysis window. */

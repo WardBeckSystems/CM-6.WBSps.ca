@@ -2,7 +2,7 @@
 /**
  * CM-6 WATERFALL: the spectra down the window in the Sunset colours; 3D (three-dimensional) shows them as a surface coloured by level.
  *
- * Why: one module, one repository (CM = Code Module, software only). Used by: Scanalyzers.WBSps.ca/web/index.ts (the rack), where this repository is mounted as `CM-6.WBSps.ca/`.
+ * Why: one module, one repository (CM = Code Module, software only). Used by: SUB MODULE - Scanalyzers.WBSps.ca/web/index.ts (the rack), where this repository is mounted as `SUB MODULE - CM-6.WBSps.ca/`.
  */
 import { BANDS, DECIBEL_FLOOR, FULL_RANGE, BASS_RANGE, HOP_SECONDS, type AnalysisWindow } from '../../web/engine';
 import { SLICES, FINEST_SLICE_SECONDS, slicesOf, newestNumberOf } from './slices';

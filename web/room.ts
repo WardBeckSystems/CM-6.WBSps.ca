@@ -5,7 +5,7 @@
  * Why a separate file: CM-6.ts draws; this file asks the Tap to play the sweep and keeps what it measured (issue 346
  * of the XTM (Ward-Beck XTM console)). The Tap has no default input or output: the microphone key names its flow,
  * SWEEP starts, and the sweep sounds only where the operator sends the flow `wbs-room-sweep`. Used by:
- * Scanalyzers.WBSps.ca/web/index.ts.
+ * SUB MODULE - Scanalyzers.WBSps.ca/web/index.ts.
  */
 import { tapBase } from '../../../src/core/tap-base';
 
