@@ -2,12 +2,14 @@
 
 The bucket's test runs this module's own tests (the slices of the 3D view in `test/slices.test.mjs`, the islands above the floor in
 `test/level-bands.test.mjs`, the trigger capture in
-`test/capture.test.mjs`) and checks its face in the SCANALYZERS rack. The floor and ceiling setting is tested in the XTM
+`test/capture.test.mjs`, the drawing in `test/canvas.test.mjs`) and checks its face in the SCANALYZERS rack. The floor and ceiling setting is tested in the XTM
 (`node tools/check-level-window.mjs`). To run this module's tests from a clone:
 
 ```sh
 node --test test/*.test.mjs
 ```
+
+`test/canvas.test.mjs` needs the rack: in a clone alone it is skipped.
 
 ## Automated test
 
@@ -18,7 +20,7 @@ node tools/module-test.mjs Scanalyzers.WBSps.ca
 ```
 
 The test of [Scanalyzers.WBSps.ca](https://github.com/WardBeckSystems/CM-1-Scanalyzers.WBSps.ca) (its `TEST.md`) opens the
-rack headless and checks for no part out of its module and no script error. It does not look for CM-6 by name.
+rack headless, checks for no part out of its module and no script error, presses the keys of CM-6 and compares its pictures.
 
 `npx tsc --noEmit -p .` in the XTM checks the types of `web/CM-6.ts`.
 

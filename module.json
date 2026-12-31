@@ -12,8 +12,8 @@
       "meter": "page",
       "io": { "in": "audio", "out": "none" },
       "guide": [
-        "HOLD input key 1 to open the list.",
-        "PICK a source with sound.",
+        "HOLD input key 1. PICK a source.",
+        "PUSH FULL to see only the bass.",
         "PUSH 3D to see a sound surface.",
         "TURN the wheel to see older sound.",
         "SET the floor line above the room noise.",
