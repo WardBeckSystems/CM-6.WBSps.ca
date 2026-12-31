@@ -1,0 +1,156 @@
+{
+  "modules": [
+    {
+      "model": "CM-6",
+      "name": "Waterfall",
+      "purpose": "The CM-6 shows the spectrum over time as colours that run down a window. It can also catch one sound with a trigger, and measure how long a room rings.",
+      "works": "The page draws one row of colours for each 0.1 s, the newest at the top. The Floor and the Ceiling set which levels it draws, here and on the CM-10. TRIGGER waits for a sound above the Floor and keeps it. For a room, SWEEP plays a tone from low to high on its own flow. The module compares it with the microphone and calculates the decay of each band.",
+      "controls": [
+        {
+          "name": "Level screen",
+          "does": "Shows the level of the loudest band in dBFS. During a capture or a room measurement, it shows the state, such as ARMED, FROZEN or SWEEP.",
+          "match": [
+            ".sz-screen"
+          ]
+        },
+        {
+          "name": "FULL / BASS",
+          "does": "Changes the range: FULL is 30 Hz to 16 kHz, BASS is 20 to 250 Hz. It starts at FULL.",
+          "match": [
+            "[data-sz-bass]"
+          ]
+        },
+        {
+          "name": "3D",
+          "does": "Lit: the window shows the rows as a surface, with the newest at the front.",
+          "match": [
+            "[data-sz-3d]"
+          ]
+        },
+        {
+          "name": "TRIGGER",
+          "does": "Waits until the level goes above the Floor, captures what follows and freezes it. Push it again to go live.",
+          "match": [
+            "[data-sz-trigger]"
+          ]
+        },
+        {
+          "name": "Capture length",
+          "does": "Sets the length of the capture. Each push goes to the next: 250 ms, 500 ms, 1 s, 2 s and 4 s. It starts at 500 ms.",
+          "match": [
+            "[data-sz-length]"
+          ]
+        },
+        {
+          "name": "MIC",
+          "does": "Opens the list of flows. Pick the measurement microphone for SWEEP.",
+          "match": [
+            "[data-sz-microphone]"
+          ]
+        },
+        {
+          "name": "SWEEP",
+          "does": "Plays the sweep on the flow wbs-room-sweep and measures the room. Push it again to stop.",
+          "match": [
+            "[data-sz-sweep]"
+          ]
+        },
+        {
+          "name": "ROOM",
+          "does": "Shows the measured decay of the room.",
+          "match": [
+            "[data-sz-room]"
+          ]
+        },
+        {
+          "name": "Level scale",
+          "does": "Shows the colours from 0 to −96 dB and holds the two lines below. A double-click puts both lines back.",
+          "match": [
+            ".sz-level-track"
+          ]
+        },
+        {
+          "name": "Ceiling",
+          "does": "A level above this line is cyan. Drag it, or use the arrow keys for 1 dB and the page keys for 6 dB. It starts at 0 dB.",
+          "match": [
+            "[data-sz-level=\"ceiling\"]"
+          ]
+        },
+        {
+          "name": "Floor",
+          "does": "A level below this line is not drawn. It is also the start level of TRIGGER. It starts at −96 dB.",
+          "match": [
+            "[data-sz-level=\"floor\"]"
+          ]
+        },
+        {
+          "name": "Waterfall window",
+          "does": "Shows the spectra over time, low notes at the left. The newest sound is at the top. Turn the wheel, or move one finger, to go back up to five minutes. Hold Ctrl and turn the wheel to zoom. A double-click goes back to now.",
+          "match": [
+            "[data-sz-hist=\"waterfall\"]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "catch one hit of a drum",
+          "steps": [
+            "Hold the key of INPUT 1 and pick the drum.",
+            "Drag the Floor above the level of the noise.",
+            "Push Capture length until it shows the time that you want.",
+            "Push TRIGGER, and wait until the Level screen shows ARMED.",
+            "Hit the drum one time.",
+            "Push TRIGGER again to go live."
+          ],
+          "result": "The Level screen shows FROZEN, and the window keeps the hit until you go live."
+        },
+        {
+          "title": "measure the decay of a room",
+          "steps": [
+            "Send the flow wbs-room-sweep to the loudspeaker of the room.",
+            "Push MIC and pick the measurement microphone.",
+            "Make the room quiet.",
+            "Push SWEEP and wait until the sweep and the calculation are complete.",
+            "Push ROOM to show the decay."
+          ],
+          "result": "The window shows how long each band continues to sound after the loudspeaker stops."
+        },
+        {
+          "title": "look at the bass only",
+          "steps": [
+            "Hold the key of INPUT 1 to open the list of inputs.",
+            "Pick the source that you want to see.",
+            "Push FULL / BASS until it shows BASS.",
+            "Push 3D to see the notes as a surface."
+          ],
+          "result": "The full width of the window is 20 to 250 Hz, so close bass notes stand apart."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "TRIGGER stays at ARMED.",
+          "cause": "The level does not go above the Floor, or it is always above it.",
+          "remedy": "Set the Floor between the noise and the sound. The level must first fall below the line."
+        },
+        {
+          "sign": "SWEEP gives NOT HEARD.",
+          "cause": "The microphone does not get the sweep. The sweep flow has no output of its own.",
+          "remedy": "Send the flow wbs-room-sweep to the loudspeaker, and make sure that MIC is correct."
+        },
+        {
+          "sign": "SWEEP gives CLIPS.",
+          "cause": "The microphone is too loud.",
+          "remedy": "Turn the microphone or the loudspeaker down, then push SWEEP again."
+        },
+        {
+          "sign": "SWEEP gives NO TAP or OLD TAP.",
+          "cause": "The Audio Tap does not run, or it is too old for this measurement.",
+          "remedy": "Start the Ward-Beck Audio Tap, or install the present version."
+        }
+      ],
+      "notes": [
+        "The browser remembers the range, 3D, the capture length and both lines."
+      ]
+    }
+  ]
+}
