@@ -115,13 +115,7 @@ Hold the model number CM-6 for 0.6 s: the board opens.
 <!-- made:use -->
 Open the XTM at [#scanalyzers-2](https://xtm.wbsps.ca/#scanalyzers-2).
 
-1. HOLD input key 1 to open the list.
-2. PICK a source with sound.
-3. PUSH 3D to see a sound surface.
-4. TURN the wheel to see older sound.
-5. SET the floor line above the room noise.
-6. PUSH TRIGGER to freeze the next hit.
-7. WATCH the screen: the loudest level now.
+The steps of each job are in the [Manual](#manual).
 <!-- /made:use -->
 
 ## Controls
