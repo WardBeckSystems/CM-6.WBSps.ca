@@ -39,8 +39,8 @@ Hold the model number CM-6 for 0.6 s: the board opens.
 <!-- made:use -->
 Open the XTM at [#scanalyzers-2](https://xtm.wbsps.ca/#scanalyzers-2).
 
-1. HOLD input key 1 to open the list.
-2. PICK a source with sound.
+1. HOLD input key 1. PICK a source.
+2. PUSH FULL to see only the bass.
 3. PUSH 3D to see a sound surface.
 4. TURN the wheel to see older sound.
 5. SET the floor line above the room noise.
@@ -59,7 +59,7 @@ Open the XTM at [#scanalyzers-2](https://xtm.wbsps.ca/#scanalyzers-2).
 | 3D | on: the spectra as a surface coloured by level, the newest at the front; off: the flat waterfall, the newest at the top; the browser remembers it |
 | TRIGGER | waits until the level rises above the floor line, captures what follows and freezes it, the hit first. The screen says ARMED, CAPTURE, FROZEN. A second press goes live. Set the floor above the room noise first. A 0.1 s window quieter than about -50 dBFS RMS (Root Mean Square) is silence to the analysis: it cannot trigger and it shows as an empty row, also with a lower floor |
 | 500 MS | the length of the capture: 250 ms, 500 ms, 1 s, 2 s or 4 s, rounded up to whole 0.1 s steps; the browser remembers it |
-| The history | 0.1 s a step, 5 minutes at most. Wheel, or one finger: back in time. Ctrl+wheel, or two fingers: zoom. Double click: back to now |
+| The history | 0.1 s a step, 5 minutes at most. Wheel, or one finger: back in time. Ctrl+wheel, or two fingers: zoom. Double click: back to now. The ages count a pause too (no input, or the rack off the screen) |
 
 ## Ins and outs
 
@@ -79,10 +79,24 @@ It runs in the page of the XTM: no engine in the Audio Tap, so no MXL flow of it
 | `drawWaterfall(surface, rows, bass, frozen)` | [web/CM-6.ts](web/CM-6.ts) | Draws the waterfall in Sunset: the newest at the top, one row each 0.1 seconds (the zoom's row height). |
 | `projection(width, height)` | [web/CM-6.ts](web/CM-6.ts) | Gives the projection of the 3D view: where a point is on the canvas. |
 | `drawRidges(surface, spectra, spectrumSeconds, bass, frozen)` | [web/CM-6.ts](web/CM-6.ts) | Draws 3D: the spectra as a surface of slices (the Scanalyzer's 3D spectrum), the newest at the front (bottom). |
+| `const CAPTURE_LENGTHS` | [web/capture.ts](web/capture.ts) | The lengths that the length key steps through, in seconds. |
+| `const CAPTURE_LENGTH_START` | [web/capture.ts](web/capture.ts) | The length at the start, in seconds. |
+| `nextCaptureLength(seconds)` | [web/capture.ts](web/capture.ts) | Gives the length after `seconds` in the key's cycle (the start length for a value that is not in it). |
+| `isAboveThreshold(row, thresholdDecibels, bottomDecibels)` | [web/capture.ts](web/capture.ts) | True when the loudest band of a spectrum is above the threshold, in dBFS; `bottomDecibels` is what a byte of 0 means. |
+| `pressTrigger(capture, above)` | [web/capture.ts](web/capture.ts) | A press of TRIGGER: arms a live capture, and takes any other back to live. |
+| `advanceCapture(capture, row, above, lengthSeconds)` | [web/capture.ts](web/capture.ts) | Takes the next spectrum into the capture, and gives the new state. |
+| `runsKept(count, keeps)` | [web/level-bands.ts](web/level-bands.ts) | Gives each run of neighbouring entries that `keeps` accepts, as its first and last position, in order. |
+| `levelScaleHtml()` | [web/level-scale.ts](web/level-scale.ts) | Gives the HTML (HyperText Markup Language) of the scale. |
+| `attachLevelScale(element)` | [web/level-scale.ts](web/level-scale.ts) | Connects the dragging, the keys and the double click of the scales in `element`, and keeps them current. |
+| `slicesOfReply(reply)` | [web/room.ts](web/room.ts) | Gives the slices of a reply ready to draw, or null when it holds no measurement. |
+| `roomWords(reply, refused)` | [web/room.ts](web/room.ts) | The words of the red screen while a measurement runs or has failed (9 characters), or null. |
+| `class RoomClient` | [web/room.ts](web/room.ts) | The client. |
 | `const SLICES` | [web/slices.ts](web/slices.ts) | The number of slices of the 3D view. |
 | `const FINEST_SLICE_SECONDS` | [web/slices.ts](web/slices.ts) | The time of one slice at the finest, in seconds: one display spectrum at 48 kHz. |
 | `newestNumberOf(spectra)` | [web/slices.ts](web/slices.ts) | Gives the number of the newest spectrum: a count that goes up by one with each new spectrum, from one draw to the next. |
 | `slicesOf(spectra, spectrumSeconds, sliceSeconds, newestNumber)` | [web/slices.ts](web/slices.ts) | Gives the slices of the 3D view from spectra that are `spectrumSeconds` apart, the newest first: at most `SLICES` slices, `sliceSeconds` apart. |
+
+`data-*` handles (the code looks for them): `data-sz-level`.
 <!-- /made:hooks -->
 
 ## Build with it
@@ -117,7 +131,7 @@ npm install && npx vite
 ## Reuse it
 
 <!-- made:reuse -->
-- **As a face**: the XTM mounts this repo as `Scanalyzers.WBSps.ca/CM-6.WBSps.ca/`. The face imports the parts that it shares (the module shell, the dot screens) from the `src/` of the XTM, so it runs inside the XTM or a page with that folder.
+- **As a face**: the XTM mounts this repo as `SUB MODULE - Scanalyzers.WBSps.ca/SUB MODULE - CM-6.WBSps.ca/`. The face imports the parts that it shares (the module shell, the dot screens) from the `src/` of the XTM, so it runs inside the XTM or a page with that folder.
 - **Licence**: Apache 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Keep the notices. Ward-Beck Systems is a trademark; the licence does not cover the name.
 <!-- /made:reuse -->
 
@@ -139,6 +153,7 @@ The tests and the procedure by hand: [TEST.md](TEST.md).
 | `web/CM-6.ts` | the module's face and its drawing, mounted in [Scanalyzers.WBSps.ca](https://github.com/WardBeckSystems/CM-1-Scanalyzers.WBSps.ca) as `CM-6.WBSps.ca/`; it draws from that bucket's shared engine (`Scanalyzers.WBSps.ca/web/`), which the bucket's view runs once for all its modules |
 | `web/slices.ts` | the slices of the 3D view: arithmetic with no canvas |
 | `test/slices.test.mjs` | the test of the slices |
+| `test/canvas.test.mjs` | the test of the drawing |
 
 See [TEST.md](TEST.md) for the test.
 

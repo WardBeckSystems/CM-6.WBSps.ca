@@ -117,11 +117,20 @@ export function projection(width: number, height: number) {
 /** Gives the time between two marks of the depth axis, in seconds: at most four marks behind the front. */
 const timeMarkStep = (span: number) => [0.5, 1, 2, 5, 10, 20, 30, 60].find((seconds) => seconds * 4 >= span) ?? 120;
 
-/** Gives how old the front slice is, in whole seconds: 0 live, more after a scroll back through the history. Why: the time scale counts from now, as the screens do. */
+/** Gives how old the front slice is in seconds, without the gaps: 0 live, more after a scroll back through the history (the count of the windows after it) and for an old frozen capture. Why: the time scale counts from now, as the screens do. */
 function frontAge(front: Uint8Array | undefined): number {
   let position = scan.history.length - 1;
   while (position >= 0 && scan.history[position]!.spectrum !== front && scan.history[position]!.bassSpectrum !== front) position--;
-  return position < 0 ? 0 : Math.floor((scan.history.length - 1 - position) * HOP_SECONDS);
+  return position < 0 ? scan.soundSince(front) : (scan.history.length - 1 - position) * HOP_SECONDS;
+}
+
+/**
+ * Gives the age that the time scale writes at `seconds` behind the front. The surface has no room for a gap (the rack off the screen, or no input), so the age of the spectrum there says it.
+ * Behind the last spectrum the scale goes on from it. Why: a hit from before a pause of a minute is a minute old, also when it is drawn 2 seconds behind the front.
+ */
+function ageAt(seconds: number, spectra: readonly Uint8Array[], spectrumSeconds: number, frontSeconds: number): number {
+  const spectrumIndex = Math.max(0, Math.min(spectra.length - 1, Math.round(seconds / spectrumSeconds)));
+  return Math.floor(frontSeconds + scan.gapsSince(spectra[spectrumIndex])) + seconds;
 }
 
 /** Draws one straight line between two places of the 3D view. */
@@ -187,10 +196,10 @@ export function drawRidges(surface: Surface, spectra: readonly Uint8Array[], spe
     label(`${decibels}`, horizontal - 3, vertical + 3, 'right');
   }
   for (const [hertz, name] of lines) label(name, place(acrossOf(hertz, range), 0, 0)[0], height - 3, 'center');
-  const span = sliceCount * sliceSeconds, secondsBack = frontAge(spectra[0]);
+  const span = sliceCount * sliceSeconds, frontSeconds = frontAge(spectra[0]);
   for (let seconds = 0, markStep = timeMarkStep(span); seconds <= span; seconds += markStep) {
     const [horizontal, vertical] = place(1, seconds / span, 0);
-    const age = secondsBack + seconds, text = age ? `-${age}S` : '0S';
+    const age = ageAt(seconds, spectra, spectrumSeconds, frontSeconds), text = age ? `-${age}S` : '0S';
     // A long age after a scroll back stays on the canvas.
     label(text, Math.min(horizontal + 3, width - context.measureText(text).width - 2), vertical + 3, 'left');
   }
